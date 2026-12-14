@@ -1,0 +1,49 @@
+"""The report and the RESULT line (B7, R6, BV1.12, amendment 1 (5)).
+
+RESULT is PASS only when every claimed function ran, nothing diverged, no named FAIL was printed, and the claimed set
+is not empty. (A run whose two sides cover different cases is INCONCLUSIVE, a named FAIL here.) It always states what it covers and what it does not.
+"""
+
+DOES_NOT_COVER = ("inputs outside BV1's generators and your corpus", "the functions your C keeps",
+                  "the seller's shim (not built; link BV1's tested build instead)",
+                  "NULL-argument behaviour (it comes from BV1's glue, mirroring the C, not from the core)",
+                  "address-dependent behaviour (seen only by chance)",
+                  "a claimed function's code copied into your C by the compiler despite BV1's no-inline flags "
+                  "(prevented by the flags; direct local calls are checked; copies cannot be proven absent by inspection)",
+                  "regions on BV1's unreachable list (exempt by their reason, not proven unreachable in your core)",
+                  "compiler soundness", "performance")
+
+
+def result_line(*, fails, c_path, c_sha256, cases, claimed, kept, seeds, tested_build, coverage, mode,
+                first_divergence=None, not_run=()):
+    """fails: named FAIL lines; claimed: functions compared; kept: functions that stay the buyer's C;
+    first_divergence: (function, input) of the first DIFFERENT, if any; not_run: NOT RUN lines."""
+    k = len(claimed)
+    scope = (f"your C ({c_path}, sha256 {c_sha256}); {cases} generated cases over {k} of {k} claimed functions "
+             f"({', '.join(sorted(claimed)) or 'none'}); stays your C: {len(kept)} ({', '.join(sorted(kept)) or 'none'}); "
+             f"seeds {', '.join(str(s) for s in seeds)}; mode {mode}; tested build: {tested_build}; {coverage}; "
+             f"it does not cover {', '.join(DOES_NOT_COVER)}")
+    if k == 0:
+        fails = list(fails) + ["FAIL nothing claimed"]
+    if first_divergence:
+        fn, inp = first_divergence
+        return f"RESULT: FAIL — first divergence in {esc(fn, 80)} on input {esc(inp)}; {scope}"
+    if fails or not_run:
+        return f"RESULT: FAIL — {len(fails)} named FAIL(s), {len(not_run)} NOT RUN; {scope}"
+    return f"RESULT: PASS — the port matched {scope}"
+
+
+def esc(b, cap=200):
+    """An input or value for a report or RESULT line: printable ASCII as itself (backslash doubled), every other byte
+    as \\xNN, at most `cap` bytes, then the total length. Inputs are binary and may be large."""
+    if isinstance(b, str):
+        b = b.encode("utf-8", "surrogatepass")
+    out = []
+    for c in b[:cap]:
+        out.append("\\\\" if c == 0x5C else chr(c) if 0x20 <= c < 0x7F else f"\\x{c:02x}")
+    return "".join(out) + (f"...({len(b)} bytes)" if len(b) > cap else "")
+
+
+def skip_lines(counts):
+    """The report's per-function skip counts: (call, reason) -> n, one line each, most frequent first."""
+    return [f"skipped {n:6d}  {call}: {reason}" for (call, reason), n in sorted(counts.items(), key=lambda kv: -kv[1])]

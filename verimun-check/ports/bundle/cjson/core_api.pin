@@ -1,0 +1,37 @@
+# BV1 core-API pin (cjson), amendment 1 (2): the public items of the scaffold stub the pipeline makes at d8e069b,
+# read by verimun_check.rust_items.public_items (parameter names normalised to _, the reviewer's ruling).
+# Source stub lib.rs sha256 0980d5696788b11356d6a51006e3607e95e3be644eac8e467163215e90eb9415. One item per line, in order.
+# crate: cjson_core (package cjson-core): the copied core is built under the scaffold's own Cargo.toml, core_Cargo.toml here
+# (sha256 f865596ec7e1e7a1e77c52f3fd49313b3733367205605b3bac0bc455bb78d2b1, the stub's, byte for byte), so module_path!() and type_name give what the seller's build gives.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)] pub struct NotTranslated;
+pub const NOT_TRANSLATED: &str = "" ;
+pub const INVALID: i32 = 0;
+pub const FALSE: i32 = 1 <<0;
+pub const TRUE: i32 = 1 <<1;
+pub const NULL: i32 = 1 <<2;
+pub const NUMBER: i32 = 1 <<3;
+pub const STRING: i32 = 1 <<4;
+pub const ARRAY: i32 = 1 <<5;
+pub const OBJECT: i32 = 1 <<6;
+pub const RAW: i32 = 1 <<7;
+pub const IS_REFERENCE: i32 = 256;
+pub const STRING_IS_CONST: i32 = 512;
+pub const NESTING_LIMIT: usize = 1000;
+pub trait NodeRead { type Id: Copy + PartialEq; fn child(&self,_: Self::Id) -> Option<Self::Id>; fn next(&self,_: Self::Id) -> Option<Self::Id>; fn prev(&self,_: Self::Id) -> Option<Self::Id>; fn item_type(&self,_: Self::Id) -> i32; fn valuestring(&self,_: Self::Id) -> Option<&[u8]>; fn valueint(&self,_: Self::Id) -> i32; fn valuedouble(&self,_: Self::Id) -> f64; fn string(&self,_: Self::Id) -> Option<&[u8]>; }
+pub trait NodeBuild { type Node; type Str; type StrBuf; fn new_node(&mut self) -> Option<Self::Node>; fn set_item_type(&mut self,_: &mut Self::Node,_: i32); fn set_valuestring(&mut self,_: &mut Self::Node,_: Self::Str); fn set_valueint(&mut self,_: &mut Self::Node,_: i32); fn set_valuedouble(&mut self,_: &mut Self::Node,_: f64); fn set_string(&mut self,_: &mut Self::Node,_: Self::Str); fn push_child(&mut self,_: &mut Self::Node,_: Self::Node); fn str_begin(&mut self,_: usize) -> Option<Self::StrBuf>; fn str_push(&mut self,_: &mut Self::StrBuf,_: u8) -> bool; fn str_finish(&mut self,_: Self::StrBuf) -> Self::Str; }
+pub struct Parsed<N> { pub item: N, pub end: usize, }
+#[derive(Clone, Copy, Debug, PartialEq, Eq)] pub struct ParseError { pub position: usize, }
+pub type ParseResult<N> = Result<Result<Parsed<N>, ParseError>, NotTranslated>;
+pub fn parse_with_length_opts<B: NodeBuild>(_: &mut B,_: &[u8],_: bool) -> ParseResult<B::Node>
+pub fn parse_with_length<B: NodeBuild>(_: &mut B,_: &[u8]) -> ParseResult<B::Node>
+pub fn parse_with_opts<B: NodeBuild>(_: &mut B,_: &[u8],_: bool) -> ParseResult<B::Node>
+pub fn parse<B: NodeBuild>(_: &mut B,_: &[u8]) -> ParseResult<B::Node>
+pub fn get_array_size<R: NodeRead>(_: &R,_: R::Id) -> Result<i32, NotTranslated>
+pub fn get_array_item<R: NodeRead>(_: &R,_: R::Id,_: i32) -> Result<Option<R::Id>, NotTranslated>
+pub fn get_object_item<R: NodeRead>(_: &R,_: R::Id,_: &[u8]) -> Result<Option<R::Id>, NotTranslated>
+pub fn get_object_item_case_sensitive<R: NodeRead>(_: &R,_: R::Id,_: &[u8]) -> Result<Option<R::Id>, NotTranslated>
+pub fn has_object_item<R: NodeRead>(_: &R,_: R::Id,_: &[u8]) -> Result<bool, NotTranslated>
+pub fn get_string_value<R: NodeRead>(_: &R,_: R::Id) -> Result<bool, NotTranslated>
+pub fn get_number_value<R: NodeRead>(_: &R,_: R::Id) -> Result<f64, NotTranslated>
+pub fn type_tests<R: NodeRead>(_: &R,_: R::Id) -> Result<u32, NotTranslated>
+pub fn version() -> Result<Vec<u8>, NotTranslated>

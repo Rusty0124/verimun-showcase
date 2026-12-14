@@ -1,0 +1,21 @@
+# BV1-I1's observation table for cJSON (BENCHMARK.md, BV1 amendment I1, I1.O; frozen at the re-freeze). BV1's own,
+# written from cJSON.h and BV1's glue (verimun-check/ports/bundle/cjson/glue/src/lib.rs), never from a bundle.
+# Per glue entry: does the C API pass on every output of its core call? A partial call adds no count to the observed
+# measure (the glue saves and restores the counters around it). Why the parse forms with a live slot are full: the
+# driver records ret, end and err on every parse step, then snap (every live tree, every field) after every step
+# (driver/cjson/driver.c:552-558, 762-766), so the returned tree is compared in full, and the end and the error pointer
+# directly. Columns: id, glue entry, condition, full|partial, dropped output, the pinned core function(s) it calls, reason.
+# E1.1: a pinned core function whose every row here is partial (today parse and parse_with_length) has its body graded
+# by execution (BV1.16) only, found by function name; its helpers are not its body and still need I1.4 or an R1 row.
+parse_opts_slot	cJSON_ParseWithOpts, cJSON_ParseWithLengthOpts	return_parse_end not NULL	full	-	parse_with_opts, parse_with_length_opts	the tree (snap), ret, end and err are recorded and compared
+parse_opts_null	cJSON_ParseWithOpts, cJSON_ParseWithLengthOpts	return_parse_end NULL	partial	end	parse_with_opts, parse_with_length_opts	the core's end is computed and dropped: there is no slot to write it to
+parse_plain	cJSON_Parse, cJSON_ParseWithLength	always	partial	end	parse, parse_with_length	the API returns no end; the core's end is dropped
+is	cJSON_IsInvalid ... cJSON_IsRaw (ten)	item not NULL	partial	nine of type_tests' ten mask bits	type_tests	each Is* passes on one bit; the call completing a run of all ten on one unchanged item is kept (the set rule)
+is_set	cJSON_IsInvalid ... cJSON_IsRaw (ten), as one complete set	the call that completes a run of all ten on one unchanged item	full	-	type_tests	the set rule: the ten calls together pass on all ten mask bits; the completing call's counts are kept (type_tests reads only the item)
+get_array_size	cJSON_GetArraySize	array not NULL	full	-	get_array_size	ret
+get_array_item	cJSON_GetArrayItem	array not NULL	full	-	get_array_item	ret (the node, classified)
+get_object_item	cJSON_GetObjectItem, cJSON_GetObjectItemCaseSensitive	object and key not NULL	full	-	get_object_item, get_object_item_case_sensitive	ret (the node, classified)
+has_object_item	cJSON_HasObjectItem	object and key not NULL	full	-	has_object_item	ret
+get_string_value	cJSON_GetStringValue	item not NULL	full	-	get_string_value	ret (the core's bool decides NULL or the item's valuestring)
+get_number_value	cJSON_GetNumberValue	item not NULL	full	-	get_number_value	ret
+version	cJSON_Version	always	full	-	version	ret (the string)

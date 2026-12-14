@@ -1,0 +1,12 @@
+# BV1 core-API pin (toy), amendment 1 (2): the public items of the scaffold stub the pipeline makes at d8e069b,
+# read by verimun_check.rust_items.public_items (parameter names normalised to _, the reviewer's ruling).
+# Source stub lib.rs sha256 8cea78d9061ab826ff7a2b5bd733697e430c6676eadfc274b7e7bec36013701e. One item per line, in order.
+# crate: toy_core (package toy-core): the copied core is built under the scaffold's own Cargo.toml, core_Cargo.toml here
+# (sha256 b784d338008f349c5cdef87a66104e12b8aad7061aa101001dc75cc9d773ef51, the stub's, byte for byte), so module_path!() and type_name give what the seller's build gives.
+pub const NOT_TRANSLATED: &str = "" ;
+#[derive(Debug)] pub struct NotTranslated;
+#[derive(Debug, Clone, PartialEq)] pub struct Transformed { pub ret: i32, pub out: Vec<u8>, }
+pub fn toy_checksum(_: &[u8]) -> Result<u32, NotTranslated>
+pub fn toy_utf8_valid(_: &[u8]) -> Result<i32, NotTranslated>
+pub fn toy_rle_encode(_: &[u8],_: usize) -> Result<Transformed, NotTranslated>
+pub fn toy_rle_decode(_: &[u8],_: usize) -> Result<Transformed, NotTranslated>

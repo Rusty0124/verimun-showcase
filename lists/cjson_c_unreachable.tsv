@@ -1,0 +1,105 @@
+# BV1's C list for cJSON 1.7.19 (BV1 amendment 2): branch sides of the buyer's cJSON.c that BV1's generator does not
+# reach, with a reason. From build/review/BV1_c_uncovered_r1.md, keyed by (function, line:col, side); the five
+# 'reachable, not reached' rows and Duplicate_rec 2825:13 True and 2852:9 True (reached) are not on it. Not widened.
+# function	line:col	side	reason
+cJSON.c:case_insensitive_strcmp	135:9	True	guard
+cJSON.c:case_insensitive_strcmp	140:9	True	guard
+cJSON.c:case_insensitive_strcmp	145:11	False	expansion
+cJSON.c:case_insensitive_strcmp	145:11	True	expansion
+cJSON.c:case_insensitive_strcmp	145:32	False	expansion
+cJSON.c:case_insensitive_strcmp	145:32	True	expansion
+cJSON.c:case_insensitive_strcmp	153:12	False	expansion
+cJSON.c:case_insensitive_strcmp	153:12	True	expansion
+cJSON.c:case_insensitive_strcmp	153:32	False	expansion
+cJSON.c:case_insensitive_strcmp	153:32	True	expansion
+cJSON.c:cJSON_strdup	200:9	True	A2 alloc
+cJSON.c:cJSON_New_Item	244:9	False	A2 alloc
+cJSON_Compare	296:58	False	expansion
+cJSON.c:parse_value	299:33	False	guard
+cJSON.c:buffer_skip_whitespace	301:45	False	guard
+cJSON.c:parse_object	301:65	False	guard
+cJSON.c:parse_number	317:9	True	guard
+cJSON.c:parse_number	317:35	True	guard
+cJSON.c:parse_number	358:9	True	A2 alloc
+cJSON_SetValuestring	441:9	True	impossible
+cJSON_SetValuestring	452:16	True	address order
+cJSON_SetValuestring	460:9	True	A2 alloc
+cJSON_SetValuestring	464:9	False	impossible
+cJSON.c:ensure	490:9	True	guard
+cJSON.c:ensure	490:24	True	guard
+cJSON.c:ensure	495:28	True	impossible
+cJSON.c:ensure	501:9	True	guard
+cJSON.c:ensure	539:13	True	A2 alloc
+cJSON.c:ensure	552:13	True	A2 alloc
+cJSON.c:update_offset	574:9	True	guard
+cJSON.c:update_offset	574:29	True	guard
+cJSON.c:print_number	601:9	True	guard
+cJSON.c:print_number	621:13	True	impossible
+cJSON.c:print_number	629:9	True	impossible
+cJSON.c:print_number	629:25	True	impossible
+cJSON.c:utf16_literal_to_utf8	781:14	False	impossible
+cJSON.c:parse_string	851:86	True	impossible
+cJSON.c:parse_string	859:13	True	A2 alloc
+cJSON.c:parse_string	877:17	True	impossible
+cJSON.c:parse_string	940:9	False	guard
+cJSON.c:print_string_ptr	958:9	True	guard
+cJSON.c:buffer_skip_whitespace	1087:9	True	guard
+cJSON.c:buffer_skip_whitespace	1087:29	True	guard
+cJSON.c:skip_utf8_bom	1113:9	True	guard
+cJSON.c:skip_utf8_bom	1113:29	True	guard
+cJSON.c:skip_utf8_bom	1113:58	True	guard
+cJSON_ParseWithLengthOpts	1162:9	True	A2 alloc
+cJSON.c:print	1232:26	True	expansion
+cJSON.c:print	1247:9	True	A2 alloc
+cJSON.c:print	1263:13	True	A2 alloc
+cJSON.c:print	1271:13	True	A2 alloc
+cJSON.c:print	1286:9	False	A2 alloc
+cJSON.c:print	1292:9	True	A2 alloc
+cJSON_PrintBuffered	1322:9	True	A2 alloc
+cJSON.c:parse_value	1365:9	True	guard
+cJSON.c:parse_value	1365:35	True	guard
+cJSON.c:print_value	1422:27	True	guard
+cJSON.c:print_value	1462:17	True	impossible
+cJSON.c:print_value	1486:9	True	impossible
+cJSON.c:parse_array	1503:9	True	guard
+cJSON.c:parse_array	1531:13	True	A2 alloc
+cJSON.c:print_array	1596:9	True	guard
+cJSON.c:parse_object	1663:52	True	guard
+cJSON.c:parse_object	1689:13	True	A2 alloc
+cJSON.c:print_object	1776:9	True	guard
+cJSON.c:create_reference	2000:9	True	A2 alloc
+cJSON.c:add_item_to_array	2035:13	False	corrupt list
+cJSON.c:add_item_to_object	2085:13	True	A2 alloc
+cJSON_DetachItemViaPointer	2245:73	True	corrupt list
+cJSON_InsertItemInArray	2334:43	True	corrupt list
+cJSON_ReplaceItemViaPointer	2385:13	False	corrupt list
+cJSON.c:replace_item_in_object	2425:9	True	A2 alloc
+cJSON_CreateNull	2449:8	False	A2 alloc
+cJSON_CreateTrue	2460:8	False	A2 alloc
+cJSON_CreateFalse	2471:8	False	A2 alloc
+cJSON_CreateBool	2482:8	False	A2 alloc
+cJSON_CreateNumber	2493:8	False	A2 alloc
+cJSON_CreateString	2519:8	False	A2 alloc
+cJSON_CreateStringReference	2536:9	False	A2 alloc
+cJSON_CreateObjectReference	2548:9	False	A2 alloc
+cJSON_CreateArrayReference	2558:9	False	A2 alloc
+cJSON_CreateRaw	2569:8	False	A2 alloc
+cJSON_CreateArray	2586:8	False	A2 alloc
+cJSON_CreateObject	2597:9	False	A2 alloc
+cJSON_CreateIntArray	2620:16	False	A2 alloc
+cJSON_CreateIntArray	2623:13	True	A2 alloc
+cJSON_CreateIntArray	2639:9	False	A2 alloc
+cJSON_CreateFloatArray	2660:16	False	A2 alloc
+cJSON_CreateFloatArray	2663:12	True	A2 alloc
+cJSON_CreateFloatArray	2679:9	False	A2 alloc
+cJSON_CreateDoubleArray	2700:16	False	A2 alloc
+cJSON_CreateDoubleArray	2703:12	True	A2 alloc
+cJSON_CreateDoubleArray	2719:9	False	A2 alloc
+cJSON_CreateStringArray	2740:17	False	A2 alloc
+cJSON_CreateStringArray	2759:9	False	A2 alloc
+cJSON_Duplicate_rec	2788:9	True	A2 alloc
+cJSON_Duplicate_rec	2799:13	True	A2 alloc
+cJSON_Duplicate_rec	2807:13	True	A2 alloc
+cJSON_Duplicate_rec	2844:9	False	A2 alloc
+cJSON_Compare	3077:9	True	impossible
+cJSON_Compare	3177:9	True	impossible

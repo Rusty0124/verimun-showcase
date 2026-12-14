@@ -1,0 +1,9 @@
+#!/usr/bin/env python3
+# verimun-check: runs the package beside this file, with Python's isolated mode semantics for the import path.
+import os
+import sys
+
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.realpath(__file__))))
+from verimun_check.cli import main  # noqa: E402
+
+sys.exit(main())

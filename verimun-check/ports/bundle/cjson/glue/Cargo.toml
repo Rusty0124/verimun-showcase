@@ -1,0 +1,30 @@
+[package]
+name = "vmc-cjson-glue"
+version = "0.0.0"
+edition = "2021"
+description = "verimun-check's glue for cJSON bundle mode (BV1's own code; not the seller's)"
+
+[lib]
+name = "vmc_cjson_glue"
+crate-type = ["staticlib"]
+path = "src/lib.rs"
+
+[dependencies]
+cjson-core = { path = "../core" }
+
+# RD4-4: BV1's one fixed profile; the tested build is this staticlib
+[profile.release]
+opt-level = 2
+debug = 1
+debug-assertions = false
+overflow-checks = false
+lto = false
+panic = "abort"
+codegen-units = 1
+incremental = false
+
+# BV1-I1: the coverage build passes --cfg vmc_cov (observed coverage); no other build does
+[lints.rust]
+unexpected_cfgs = { level = "warn", check-cfg = ["cfg(vmc_cov)"] }
+
+[workspace]

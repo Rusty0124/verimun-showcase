@@ -1,0 +1,7 @@
+JSONTestSuite (https://github.com/nst/JSONTestSuite), a corpus for verimun-check's cJSON checks (BV1, RD4-7), carried
+unchanged under its own licence (LICENSE: MIT, Copyright (c) 2016 Nicolas Seriot).
+Commit: 1ef36fa01286573e846ac449e8683f8833c5b26a (2024-11-22T13:55:41+01:00).
+Fetched 2026-12-09 from https://codeload.github.com/nst/JSONTestSuite/tar.gz/1ef36fa01286573e846ac449e8683f8833c5b26a with
+curl --limit-rate 125k: 63,179,698 bytes, sha256 32ab2fb37cc26679dbd9164dbb7053bcef10134643d53cb0cef45de7680dcdcc, unpacked
+into a new empty directory. Kept: test_parsing/ (318 files), LICENSE and README.md, byte for byte; nothing else from the
+archive. Per-file sha256: SHA256SUMS (every file here except SHA256SUMS and this file).

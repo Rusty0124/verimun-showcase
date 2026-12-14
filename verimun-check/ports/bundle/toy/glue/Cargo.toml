@@ -1,0 +1,26 @@
+[package]
+name = "vmc-toy-glue"
+version = "0.0.0"
+edition = "2021"
+description = "verimun-check's glue for toy bundle mode (BV1's own code; not the seller's)"
+
+[lib]
+name = "vmc_toy_glue"
+crate-type = ["staticlib"]
+path = "src/lib.rs"
+
+[dependencies]
+toy-core = { path = "../core" }
+
+# RD4-4: BV1's one fixed profile (the same as cJSON's)
+[profile.release]
+opt-level = 2
+debug = 1
+debug-assertions = false
+overflow-checks = false
+lto = false
+panic = "abort"
+codegen-units = 1
+incremental = false
+
+[workspace]

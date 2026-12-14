@@ -1,0 +1,14 @@
+[package]
+name = "toy-core"
+version = "0.1.0"
+edition = "2021"
+description = "Safe Rust translation of toy.c (no unsafe, no dependencies)"
+
+[lib]
+name = "toy_core"
+path = "src/lib.rs"
+
+[dependencies]
+
+[lints.rust]
+unsafe_code = "forbid"

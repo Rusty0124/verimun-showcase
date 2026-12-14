@@ -1,0 +1,19 @@
+# BV1.16: the honest cJSON core's code regions no input reaches (RT6's run of record's bundle, rust/core/src/lib.rs; seed 777 x 3000;
+# build/review/BV1_core_uncovered_r1.md). One per line: function, region text (whitespace collapsed), its occurrence among that
+# function's regions with the same text, reason. A draft for the dev-run amendment.
+Buf::skip_bom	return	0	guard: called only at offset 0 (cJSON.c:1113:58)
+utf16_to_utf8	return fail	5	impossible: two surrogates decode to at most 0x10FFFF (cJSON.c:781)
+parse_string	buf.offset = ip	3	allocation failure (str_begin None)
+parse_string	return None	3	allocation failure (str_begin None)
+parse_string	buf.offset = ip	4	impossible: str_push within cap (the C's allocation size)
+parse_string	return None	4	impossible: str_push within cap
+parse_string	buf.offset = ip	6	impossible: str_push within cap (simple escape)
+parse_string	return None	6	impossible: str_push within cap (simple escape)
+parse_string	buf.offset = ip	8	impossible: str_push within cap (\u bytes)
+parse_string	return None	8	impossible: str_push within cap (\u bytes)
+parse_number	return false	1	impossible: norm is always a valid decimal
+parse_array	return false	1	guard: parse_array entered only on '[' (cJSON.c:1503)
+parse_array	return false	3	allocation failure (new_node None)
+parse_object	return false	1	guard: parse_object entered only on '{' (cJSON.c:1663)
+parse_object	return false	3	allocation failure (new_node None)
+parse_top	?	0	allocation failure (new_node()? None)

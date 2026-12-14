@@ -1,0 +1,5 @@
+# BV1-I1's unobserved list (I1.4, the reviewer's R1): core regions only a partial call can reach. Each row names the
+# observation table's partial entry whose dropped output is the only thing the region computes, with a reason. Not
+# built from what the honest profile missed. Reviewed line by line by the reviewer before the re-freeze; more than
+# 10 rows goes back to the reviewer. Columns: function, region text, occurrence, table entry, reason.
+# (empty until the honest measurement; any row added is the reviewer's to review)

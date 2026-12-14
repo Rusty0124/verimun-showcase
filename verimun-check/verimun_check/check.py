@@ -151,6 +151,7 @@ def _run(L, lib, bdir, c_dir, w, priv, seeds, n_seeds, cases, expect, cflags, co
     # ---- the seeds
     seeds = list(seeds) if seeds else [canary.new_seed() for _ in range(n_seeds)]
     total, per_fn, first_div, skips, ng = 0, collections.Counter(), None, collections.Counter(), collections.Counter()
+    ood_all = collections.Counter()      # the port's outcome where the C did not return (recorded, not graded)
     for s in seeds:
         sd = w / f"seed_{s}"
         sd.mkdir()
@@ -191,6 +192,10 @@ def _run(L, lib, bdir, c_dir, w, priv, seeds, n_seeds, cases, expect, cflags, co
                 for call, obs in o[i]["steps"].values():
                     if call in claimed and isinstance(obs, dict) and "skip" not in obs:
                         per_fn[call] += 1
+        oc = ood_port_outcomes(res, p1)
+        ood_all += oc
+        if oc:
+            log(ood_line(f"seed {s}", oc))
         dcount = sum(v[0] == records.DIFFERENT for v in res["verdicts"].values())
         _trim_seed(sd, res)
         log(f"seed {s}: {cases} cases: " + ", ".join(f"{k} {n}" for k, n in collections.Counter(v[0] for v in res["verdicts"].values()).items())
@@ -207,6 +212,10 @@ def _run(L, lib, bdir, c_dir, w, priv, seeds, n_seeds, cases, expect, cflags, co
         o, p = _load(sd / "oracle.jsonl", "oracle", ko, kp[0]), _load(sd / "port.jsonl", "port", kp, ko[0])
         res = engine.compare(o, p, len(files))
         log(f"corpus {corpus}: {len(files)} files: " + ", ".join(f"{k} {n}" for k, n in collections.Counter(v[0] for v in res["verdicts"].values()).items()))
+        oc = ood_port_outcomes(res, p)
+        ood_all += oc
+        if oc:
+            log(ood_line("corpus", oc))
         cf, cd = corpus_grade(res, [f.name for f in files])
         fails += cf
         if cd and first_div is None:
@@ -299,6 +308,8 @@ def _run(L, lib, bdir, c_dir, w, priv, seeds, n_seeds, cases, expect, cflags, co
         log(f"C coverage not measured: {e}")
         fails.append(f"FAIL [RD4-7] your C's branch coverage was not measured: {e}")
     # ---- report
+    log(ood_line("seeds and corpus", ood_all) if ood_all else
+        "OUT_OF_DOMAIN (seeds and corpus): 0 cases where the C did not return (recorded only, not graded)")
     for line in report.skip_lines(dict(skips))[:40]:
         log(line)
     if ng:
@@ -559,6 +570,26 @@ def corpus_grade(res, names):
     cdiff = [(i, d) for i, (v, d) in res["verdicts"].items() if v == records.DIFFERENT]
     return (ungraded_cases(res, "corpus", names),
             (cdiff[0][1], f"corpus file {names[cdiff[0][0]]}") if cdiff else None)
+
+
+def ood_port_outcomes(res, port):
+    """For the cases graded OUT_OF_DOMAIN (the C crashed, hung or hit a sanitizer, so the rule does not compare the
+    case): what the port did on each, as its record's outcome class (returned, crashed, timed out, sanitizer; "missing"
+    if the port has no record of the case). Recorded only, never graded: OUT_OF_DOMAIN stays outside the comparison
+    (rule r2), and nothing here adds a FAIL. Returns a Counter {outcome: cases}."""
+    out = collections.Counter()
+    for i, (v, _) in res["verdicts"].items():
+        if v == records.OUT_OF_DOMAIN:
+            out[port[i].get("outcome", "returned") if i in port else "missing"] += 1
+    return out
+
+
+def ood_line(where, counts):
+    """The log line for ood_port_outcomes' counts. The total says "(seeds and corpus)": the ASan pass and O8 count
+    their own OUT_OF_DOMAIN cases on their own log lines, which this total does not include."""
+    parts = ", ".join(f"{k} {n}" for k, n in sorted(counts.items()))
+    return (f"OUT_OF_DOMAIN ({where}): {sum(counts.values())} cases where the C did not return; the port on them: "
+            f"{parts} (recorded only, not graded)")
 
 
 def ungraded_cases(res, where, names=None):

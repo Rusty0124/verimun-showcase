@@ -155,7 +155,7 @@ this short can also print a coverage FAIL, because 1,000 cases may miss a part o
 
 ## Provenance
 
-- **verimun-check/ and lists/** are byte-identical to the builders' private repository at commit `b7a4b91`, except
+- **verimun-check/ and lists/** are byte-identical to the builders' private repository at commit `2e4d2e3`, except
   verimun-check/README.md, whose Status section was rewritten for this release.
 - **The frozen generator and driver files** last changed in that repository's commits d6c794a, 5465b29, 257491b and
   eba4467, each reviewed before it was made.

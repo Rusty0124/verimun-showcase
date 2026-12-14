@@ -173,6 +173,7 @@ def _run(L, lib, bdir, c_dir, w, priv, seeds, n_seeds, cases, expect, cflags, co
         if res["inconclusive"]:
             fails.append(f"FAIL INCONCLUSIVE (seed {s}): {res['inconclusive']}")
             continue
+        fails += ungraded_cases(res, f"seed {s}")      # A07
         rep = engine.repeat_differences(p1, p2)
         if rep:
             fails.append(f"FAIL [RD4-9] the port's two runs differ (seed {s}): {len(rep)} cases, first case {rep[0][0]}: {report.esc(rep[0][1], 120)}")
@@ -556,7 +557,20 @@ def corpus_grade(res, names):
     if res["inconclusive"]:
         return [f"FAIL INCONCLUSIVE (corpus): {res['inconclusive']}"], None
     cdiff = [(i, d) for i, (v, d) in res["verdicts"].items() if v == records.DIFFERENT]
-    return [], ((cdiff[0][1], f"corpus file {names[cdiff[0][0]]}") if cdiff else None)
+    return (ungraded_cases(res, "corpus", names),
+            (cdiff[0][1], f"corpus file {names[cdiff[0][0]]}") if cdiff else None)
+
+
+def ungraded_cases(res, where, names=None):
+    """Pre-audit A07: a case the rule could not grade (records.compare_case's INCONCLUSIVE: the two workers ran
+    different calls, or the port has steps the C does not) is a named FAIL, never part of a PASS. It used to be only
+    counted in the log line. One FAIL line per seed (or for the corpus), naming the count and the first case."""
+    bad = [(i, d) for i, (v, d) in sorted(res["verdicts"].items()) if v == records.INCONCLUSIVE]
+    if not bad:
+        return []
+    i, d = bad[0]
+    first = f"file {names[i]}" if names else f"case {i}"
+    return [f"FAIL INCONCLUSIVE ({where}): {len(bad)} case(s) the rule could not grade; first {first}: {report.esc(d, 120)}"]
 
 
 def _result(fails, claimed, kept, c_path, c_sha, cases, seeds, tested, cov, log, lib, L, first_div=None, not_run=()):

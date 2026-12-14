@@ -62,6 +62,10 @@ Then run `./check-sample.sh --c <your dir>`. The lists in lists/ are keyed to ex
 - **The functions your C keeps** are not tested as Rust. The RESULT line lists the claimed functions and the ones
   that stay your C.
 - **Compiler soundness and performance** are not covered.
+- **Only the first build is tested.** verimun-check builds the port twice and logs whether the two builds match, but a
+  mismatch does not fail the check. The tested build is the first one, and its sha256 is in the RESULT line.
+- **Memory errors are checked on the first seed only.** The AddressSanitizer pass runs on the first seed's generated
+  cases, with leak checks turned off.
 - **Only cJSON.** verimun-check supports cJSON 1.7.19 only. Another library needs its own driver, generator and rule.
 - **Not an independent audit.** verimun-check and its own evaluation were made by the same people who make the
   translations. It is open source so that you can read it and judge.
@@ -87,7 +91,7 @@ Then run `./check-sample.sh --c <your dir>`. The lists in lists/ are keyed to ex
 
 ## Provenance
 
-- **verimun-check/ and lists/** are byte-identical to the builders' private repository at commit `69698c1`, except
+- **verimun-check/ and lists/** are byte-identical to the builders' private repository at commit `b7a4b91`, except
   verimun-check/README.md, whose Status section was rewritten for this release.
 - **The frozen generator and driver files** last changed in that repository's commits d6c794a, 5465b29, 257491b and
   eba4467, each reviewed before it was made.

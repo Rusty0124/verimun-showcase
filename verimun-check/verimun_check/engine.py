@@ -96,7 +96,7 @@ def run_worker(worker, script, records_out, private, timeouts=None, timeout=3600
         env["UBSAN_OPTIONS"] = "print_stacktrace=1:halt_on_error=1"
     ro = {pathlib.Path(worker).parent, pathlib.Path(script).parent}
     return runner.run(box.command(private, rd, argv, env, writable=[rd], readonly=sorted(ro - {rd})), timeout,
-                      str(records_out) + ".out", str(records_out) + ".err")
+                      str(records_out) + ".out", str(records_out) + ".err", stdout_cap=runner.TAIL)
 
 
 def sha256(path):
@@ -159,7 +159,7 @@ def run_coverage(worker, script, work, private, extra_env=None):
     rec = work / "cov_records.jsonl"
     res = runner.run(box.command(private, work, [str(worker), str(script), str(rec)], env, writable=[work],
                                  readonly=sorted({pathlib.Path(worker).parent, pathlib.Path(script).parent} - {work})),
-                     7200, work / "cov.out", work / "cov.err")
+                     7200, work / "cov.out", work / "cov.err", stdout_cap=runner.TAIL)
     rec.unlink(missing_ok=True)      # never read on the coverage path; GBs per run (BV1-I1 E3.3's diagnostic)
     raws = sorted(prof.glob("*.profraw"))
     if not raws:
@@ -273,7 +273,7 @@ def run_worker_env(worker, script, records_out, private, extra_env, timeouts=Non
     env = {"PATH": PATH, "LANG": "C", "LC_ALL": "C", "TMPDIR": "/tmp", **extra_env}
     ro = {pathlib.Path(worker).parent, pathlib.Path(script).parent}
     return runner.run(box.command(private, rd, argv, env, writable=[rd], readonly=sorted(ro - {rd})), timeout,
-                      str(records_out) + ".out", str(records_out) + ".err")
+                      str(records_out) + ".out", str(records_out) + ".err", stdout_cap=runner.TAIL)
 
 
 def coverage_regions(worker, profdata, src_dir, work, alias=None):

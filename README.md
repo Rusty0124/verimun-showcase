@@ -94,6 +94,11 @@ this short can also print a coverage FAIL, because 1,000 cases may miss a part o
 - **The functions your C keeps** are not tested as Rust. The RESULT line lists the claimed functions and the ones
   that stay your C.
 - **Compiler soundness and performance** are not covered.
+- **The seller's C interface layer (the shim) is not tested.** A full bundle has a shim that gives the safe core cJSON's
+  C interface, so your program can call it like cJSON.c. The shim has to use `unsafe` Rust. In the bundle this sample
+  core comes from, the shim is 841 lines (rust/shim/src/lib.rs, 700 lines, and adapter.rs, 141 lines), with 56
+  `unsafe` blocks. verimun-check does not build or run any shim: it links the core to its own glue code. The shim is
+  not in this repository, and the RESULT line says that it is not covered.
 - **Only the first build is tested.** verimun-check builds the port twice and logs whether the two builds match, but a
   mismatch does not fail the check. The tested build is the first one, and its sha256 is in the RESULT line.
 - **Memory errors are checked on the first seed only.** The AddressSanitizer pass runs on the first seed's generated
@@ -103,6 +108,31 @@ this short can also print a coverage FAIL, because 1,000 cases may miss a part o
   translations. It is open source so that you can read it and judge.
 - **The sample is ours.** A PASS here shows the checker working on an honest port. It says nothing about any other
   port.
+
+## Questions you may have
+
+**Could the translator have tuned the port to the tests?**
+- The generated cases come from seeds that are drawn when you run the check, after the port is built. Each seed is
+  63 random bits from your operating system. Nobody who made the port saw them.
+- You can choose your own seeds with `--seeds`.
+- The generators themselves are public, in verimun-check/. A port that only works on the inputs they make would still
+  have to match your C on every case a fresh seed produces.
+- The JSONTestSuite corpus is public, so a translator could have seen it. That is why it is only one part of the
+  inputs.
+
+**Why are memory errors checked on one seed only?**
+- The core has to begin with `#![forbid(unsafe_code)]`, and verimun-check fails a core that uses `unsafe` anywhere
+  (FAIL [core rules]).
+- In safe Rust, the core cannot read past the end of a buffer or use memory after it was freed. A bad index stops the
+  program instead, and the check sees that as a crash on whichever seed hits it, not only the first.
+- So the AddressSanitizer pass mainly guards the C side of the boundary: your C, and the glue between your C and the
+  core.
+
+**Why cJSON, when Rust already has serde_json?**
+- The aim is not a new JSON library for Rust programs. It is replacing C inside an existing C program without
+  changing the code that calls it. The port keeps cJSON's C interface, so the program can link it in place of
+  cJSON.c.
+- cJSON is small, widely used and well known, which makes it a good first library to check.
 
 ## What is in here
 
@@ -116,7 +146,8 @@ this short can also print a coverage FAIL, because 1,000 cases may miss a part o
 - **check-sample.sh:** the command above.
 - **break-it.sh:** the short demo that plants a bug in a copy of the sample core (see Break it yourself).
 - **KNOWN_LIMITS.md:** the limits above, in short.
-- **SECURITY.md:** what counts as a break and where to report it.
+- **SECURITY.md:** what counts as a break, how to challenge an exemption, and where to report.
+- **CHANGELOG.md:** what changed in each commit, including the fixes for checks that could pass when they should fail.
 - **sample/your-c/:** cJSON 1.7.19's cJSON.c, cJSON.h and LICENSE (MIT).
 - **sample/cjson-core/:** the translated core alone, rust/core/src/lib.rs, with its LICENSE (MIT). A full bundle, as a buyer would receive
   it, also holds the seller's own verifier, harness, C and records. verimun-check reads none of those apart from the API

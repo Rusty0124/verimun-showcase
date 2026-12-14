@@ -9,6 +9,7 @@ has more on each.
 - **Only the inputs it runs.** Inputs outside its generators and the JSONTestSuite corpus are not covered.
 - **Not an independent audit.** We wrote the generators, the comparison rule and the checker, and we also make the
   translations. The code is open so you can read it and judge.
+- **The shim is not tested.** The seller's C interface layer, which uses `unsafe` Rust, is not built or run.
 - **cJSON 1.7.19 only.** Another library needs its own driver, generator and rule.
 - **Check B4 is skipped on the sample.** The sample is the core alone, with no API description, so B4 has nothing to
   compare. The log says so. On a full bundle it runs.

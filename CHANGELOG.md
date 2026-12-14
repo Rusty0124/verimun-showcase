@@ -5,12 +5,19 @@ given FAIL.
 
 ## Unreleased
 
+- **New:** mutants.sh and mutants/: run verimun-check on cargo-mutants' 422 mutants of the sample core, or a
+  fixed sample of 20, and sort each result (caught by a mismatch, caught by another FAIL, survived, did not compile).
+  No results are published yet.
+
+## 893303f, 22:00Z: what the port did where the C did not return
+
 - **New (recorded only):** where the C did not return on a case (it crashed, hung or hit a sanitizer), the case is
   OUT_OF_DOMAIN and is not compared. The log now also says what the port did on those cases (returned, crashed,
-  timed out, sanitizer), per seed, for the corpus and in total. It changes no verdict and adds no FAIL.
+  timed out, sanitizer), per seed, for the corpus and in total for the seeds and corpus. It changes no verdict
+  and adds no FAIL.
 - verimun-check/ now matches the private repository at commit 2e4d2e3.
 
-## a2972b3, 21:43Z: README answers, the shim limit, how to challenge an exemption
+## a2972b3, 21:44Z: README answers, the shim limit, how to challenge an exemption
 
 - README:
   - the seller's shim is not tested, with its size;

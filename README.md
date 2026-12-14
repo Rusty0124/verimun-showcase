@@ -145,6 +145,9 @@ this short can also print a coverage FAIL, because 1,000 cases may miss a part o
   - the core regions only a partial call can reach (cjson_core_unobserved.tsv).
 - **check-sample.sh:** the command above.
 - **break-it.sh:** the short demo that plants a bug in a copy of the sample core (see Break it yourself).
+- **mutants.sh and mutants/:** runs verimun-check on mutants of the sample core: 422 copies, each with one small
+  change made by cargo-mutants 27.1.0, listed as diffs in mutants/cjson-core.json (you do not need cargo-mutants).
+  It uses break-it.sh's short settings. Our full run and its table are not published yet.
 - **KNOWN_LIMITS.md:** the limits above, in short.
 - **SECURITY.md:** what counts as a break, how to challenge an exemption, and where to report.
 - **CHANGELOG.md:** what changed in each commit, including the fixes for checks that could pass when they should fail.

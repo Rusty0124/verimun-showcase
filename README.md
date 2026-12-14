@@ -54,6 +54,38 @@ yourself and compare:
 
 Then run `./check-sample.sh --c <your dir>`. The lists in lists/ are keyed to exactly these two files.
 
+## Break it yourself
+
+```
+./break-it.sh
+```
+
+It copies the sample's Rust core to a temporary directory, changes one line in the copy, and runs verimun-check on the
+broken copy. The changed line flips the sign of a number's exponent, so the port reads "1e-2" as 100 and "1e+2" as
+0.01. It is the same bug as the planted-bug run on our website.
+
+This is a **short demo run, not a full check**: one fixed seed of 1,000 generated cases plus the JSONTestSuite files.
+It takes about 3 minutes on an idle 12-CPU desktop. It never changes this repository's files, and it removes its
+temporary directory when it ends, also on Ctrl-C. It exits 0 when the check catches the bug.
+
+What you should see (from our run, with paths shortened):
+
+```
+Planted in the copy's rust/core/src/lib.rs, line 354 (parse_number):
+  before: en = s[k] == b'-';
+  after:  en = s[k] == b'+';      // PLANTED: the exponent's sign inverted
+...
+seed 2904216259599848219: 1000 cases: SAME 655, DIFFERENT 345; 345 DIFFERENT
+corpus verimun-check/corpora/jsontestsuite/test_parsing: 318 files: DIFFERENT 11, SAME 307
+...
+RESULT: FAIL — first divergence in step 0 cJSON_ParseWithOpts: obs.snap[0].nodes[1].vd on input seed 2904216259599848219 case 1 step 0 (the script: …/seed_2904216259599848219/script.txt); …
+Caught: the check failed on the planted bug, as it should. (Short demo run; the repository is unchanged.)
+```
+
+`nodes[1].vd` is a parsed number's value (cJSON's valuedouble): your C and the broken port read the same text as
+different numbers. The seed is fixed so that you see this output. Any seed catches the bug, but with another seed a run
+this short can also print a coverage FAIL, because 1,000 cases may miss a part of the code that the full check reaches.
+
 ## What a PASS does not show
 
 - **It is not a proof.** It shows that on these inputs the port behaved like your C, under the written rule.
@@ -82,6 +114,7 @@ Then run `./check-sample.sh --c <your dir>`. The lists in lists/ are keyed to ex
   - which calls drop an output (cjson_observation.tsv);
   - the core regions only a partial call can reach (cjson_core_unobserved.tsv).
 - **check-sample.sh:** the command above.
+- **break-it.sh:** the short demo that plants a bug in a copy of the sample core (see Break it yourself).
 - **KNOWN_LIMITS.md:** the limits above, in short.
 - **SECURITY.md:** what counts as a break and where to report it.
 - **sample/your-c/:** cJSON 1.7.19's cJSON.c, cJSON.h and LICENSE (MIT).

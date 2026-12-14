@@ -87,7 +87,7 @@ Then run `./check-sample.sh --c <your dir>`. The lists in lists/ are keyed to ex
 
 ## Provenance
 
-- **verimun-check/ and lists/** are byte-identical to the builders' private repository at commit `b77ff25`, except
+- **verimun-check/ and lists/** are byte-identical to the builders' private repository at commit `69698c1`, except
   verimun-check/README.md, whose Status section was rewritten for this release.
 - **The frozen generator and driver files** last changed in that repository's commits d6c794a, 5465b29, 257491b and
   eba4467, each reviewed before it was made.

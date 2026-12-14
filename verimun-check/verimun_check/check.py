@@ -205,10 +205,11 @@ def _run(L, lib, bdir, c_dir, w, priv, seeds, n_seeds, cases, expect, cflags, co
         engine.run_worker(port_w, sc, sd / "port.jsonl", priv)
         o, p = _load(sd / "oracle.jsonl", "oracle", ko, kp[0]), _load(sd / "port.jsonl", "port", kp, ko[0])
         res = engine.compare(o, p, len(files))
-        cdiff = [(i, d) for i, (v, d) in res["verdicts"].items() if v == records.DIFFERENT]
         log(f"corpus {corpus}: {len(files)} files: " + ", ".join(f"{k} {n}" for k, n in collections.Counter(v[0] for v in res["verdicts"].values()).items()))
-        if cdiff and first_div is None:
-            first_div = (cdiff[0][1], f"corpus file {files[cdiff[0][0]].name}")
+        cf, cd = corpus_grade(res, [f.name for f in files])
+        fails += cf
+        if cd and first_div is None:
+            first_div = cd
     # ---- the ASan pass, both sides, on the first seed
     s0 = w / f"seed_{seeds[0]}"
     oo_asan = engine.c_object(ow / "c_asan", c_dir, cflags, priv, src=L["src"], asan=True)
@@ -546,6 +547,16 @@ def fanout_check(text):
         texts.setdefault(t, set()).add(form)
     end_case(texts, run)
     return nt, st, ns, ss
+
+
+def corpus_grade(res, names):
+    """The corpus's comparison (engine.compare) -> (FAIL lines, first divergence or None). Two sides that cover
+    different cases, or the wrong count, make it INCONCLUSIVE, a named FAIL as in the seed loop (pre-audit A01: it
+    used to give no FAIL and no divergence, so the run could PASS). Else the first DIFFERENT file, if any."""
+    if res["inconclusive"]:
+        return [f"FAIL INCONCLUSIVE (corpus): {res['inconclusive']}"], None
+    cdiff = [(i, d) for i, (v, d) in res["verdicts"].items() if v == records.DIFFERENT]
+    return [], ((cdiff[0][1], f"corpus file {names[cdiff[0][0]]}") if cdiff else None)
 
 
 def _result(fails, claimed, kept, c_path, c_sha, cases, seeds, tested, cov, log, lib, L, first_div=None, not_run=()):

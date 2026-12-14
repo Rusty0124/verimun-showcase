@@ -12,7 +12,8 @@ settings below, and sort its output into one class:
   unviable         the changed core does not compile (verimun-check stops at "the glue did not build" and cargo's
                    error output shows a compile error, which is copied into the mutant's output); left out of the
                    score, as cargo-mutants does
-  error            anything else (no RESULT line); the last line of output is shown
+  error            anything else (no RESULT line); the last line of output is shown. An "error" mutant is run once
+                   more at once, with the same settings; the second result stands, and both outputs are kept
 
 Before any mutant, the unchanged core runs with the same settings and must give RESULT: PASS, or nothing is scored.
 It never changes this repository's files. Temporary files go in one directory under $TMPDIR (or /tmp), removed at
@@ -202,9 +203,15 @@ def main(argv):
                 raise SystemExit(f"mutants.sh: mutant {k + 1} did not apply to the expected text")
             lib.write_text(new)
             c, d, s = run_one(work, t, logs / f"{k + 1:03d}.txt")
+            if c == "error":      # one automatic retry; the second result stands (the pre-registration's rule)
+                (logs / f"{k + 1:03d}.txt").rename(logs / f"{k + 1:03d}-try1.txt")
+                first = d
+                c, d, s2 = run_one(work, t, logs / f"{k + 1:03d}.txt")
+                d = f"retried after error ({first[:60]}); {d}"
+                s += s2
             counts[c] += 1
             rows.append((k + 1, m["name"], c, d, round(s)))
-            print(f"[{n}/{len(pick)}] #{k + 1} {c:15s} {m['name']}  ({s:.0f} s){'  ' + d if c != 'caught-mismatch' and d else ''}",
+            print(f"[{n}/{len(pick)}] #{k + 1} {c:15s} {m['name']}  ({s:.0f} s){'  ' + d if d and (c != 'caught-mismatch' or d.startswith('retried')) else ''}",
                   flush=True)
             shutil.rmtree(work, ignore_errors=True)
         built = len(pick) - counts["unviable"]

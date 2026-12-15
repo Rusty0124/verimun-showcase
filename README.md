@@ -166,6 +166,8 @@ this short can also print a coverage FAIL, because 1,000 cases may miss a part o
 
 ## Licences
 
+This repository: Apache License 2.0 (LICENSE), except the parts below, which keep their own licences.
+
 - verimun-check: Apache License 2.0 (verimun-check/LICENSE).
 - cJSON: MIT (sample/your-c/LICENSE).
 - JSONTestSuite corpus: its own licence (verimun-check/corpora/jsontestsuite/LICENSE).

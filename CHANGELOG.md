@@ -1,15 +1,25 @@
 # Changelog
 
-Newest first. Times are UTC commit times, all on 2026-12-14 (each push came later). A "fail-open" is a check that could give PASS when it should have
+Newest first. Times are UTC, on 2026-12-14 unless a date is given (each push came later). A "fail-open" is a check that could give PASS when it should have
 given FAIL.
 
 ## Unreleased
 
+- **New:** mutants/results/ holds our run over all 422 mutants: RESULTS.md, results.tsv and SURVIVORS.md. Of the 396
+  mutants that build, 359 (90.66%) were caught by a mismatch with the C. The README's "Mutation run" section explains
+  the result. The run was interrupted by a power loss (storm) and resumed, and the results say so.
 - **New:** mutants.sh and mutants/: run verimun-check on cargo-mutants' 422 mutants of the sample core, or a
   fixed sample of 20, and sort each result (caught by a mismatch, caught by another FAIL, survived, did not compile).
-  No results are published yet.
+  A mutant whose run gives no result is retried once.
 
-## 893303f, 22:00Z: what the port did where the C did not return
+## 5fe9fe6, 2026-12-15 17:35Z: LICENSE at the root
+
+- LICENSE at the root (Apache 2.0, the same file as verimun-check/LICENSE), so GitHub shows the repository's licence.
+  The README's Licences section says so.
+
+## ba81526, 21:50Z: what the port did where the C did not return
+
+First made as 893303f, on a2972b3. It is the same change, moved onto 5fe9fe6 before it was pushed.
 
 - **New (recorded only):** where the C did not return on a case (it crashed, hung or hit a sanitizer), the case is
   OUT_OF_DOMAIN and is not compared. The log now also says what the port did on those cases (returned, crashed,

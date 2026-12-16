@@ -86,6 +86,59 @@ Caught: the check failed on the planted bug, as it should. (Short demo run; the 
 different numbers. The seed is fixed so that you see this output. Any seed catches the bug, but with another seed a run
 this short can also print a coverage FAIL, because 1,000 cases may miss a part of the code that the full check reaches.
 
+## Mutation run: how many small bugs does the check catch?
+
+We ran verimun-check on all 422 mutants of the sample core, with mutants.sh. Each mutant is a copy of the core with
+one small change made by cargo-mutants 27.1.0, such as `<` turned into `<=`. Each run uses break-it.sh's short
+setting: one seed of 1,000 generated cases plus the JSONTestSuite files. It is a demo setting, not a full check.
+
+**Of the 396 mutants that build, the check caught 359 (90.66%) by a mismatch with your C.**
+
+These are short demo settings. A mutant that survives here might be caught by the full check (check-sample.sh: five
+fresh seeds of 3,000 cases); this table doesn't test that.
+
+| what happened | mutants |
+|---|---|
+| caught: the port's behaviour differed from the C's | 359 |
+| caught another way | 12 |
+| survived: the check passed | 17 |
+| error: the check crashed instead of giving a result | 8 |
+| did not build (not counted) | 26 |
+
+The 12 "caught another way" break down like this:
+- **8 by the core API text check.** It fails when the core's public items differ from the pinned list. It is a text
+  check, not behaviour, and it also fails on a change that does nothing. One of the 8 is such a change: `1 << 0`
+  becomes `1 >> 0`.
+- **4 by the coverage rule.** It fails when a part of the core that should be reached is not.
+
+**The 8 errors are a known bug in the checker, and they count against the score.** Each of those mutants makes the
+port loop. verimun-check's memory-error (ASan) pass runs without the per-case time limits, so the run is killed and
+the check crashes with no RESULT line. That is a crash, not a PASS. The 8 took about 30 hours of the run. A fix is
+planned.
+
+**The overflow caveat.** verimun-check builds the port with integer overflow checks off, the way a release build
+ships. One survivor (a counter changed from `+= 1` to `-= 1`) only wraps around in that build. A build with overflow
+checks on would panic.
+
+**Against our internal harness.** Our own internal harness scored 86.11% on the same 422 mutants, counting panics as
+catches and with overflow checks on. Of the 17 that survived here, it missed 16 too. It caught the 17th only through its overflow checks. The 26
+mutants that don't build are the same 26 in both. The check here caught 27 mutants that the internal harness
+missed: 21 by a behaviour mismatch and 6 another way.
+
+**The 17 survivors, one line each** ([mutants/results/SURVIVORS.md](mutants/results/SURVIVORS.md)):
+- 6 can't be told apart from the core by any input.
+- 4 change only how many bytes are allocated.
+- 7 are real gaps: inputs the generator does not make. Those are a broken surrogate pair, the exact code points
+  U+0080 and U+0800, and 1,000 or more containers in one document. For each one, the file gives an input that would
+  catch it.
+
+The full results: [mutants/results/RESULTS.md](mutants/results/RESULTS.md), and per mutant
+[mutants/results/results.tsv](mutants/results/results.tsv).
+
+**A disclosure: a power loss cut this run.** A storm cut the power partway through. When it came back, we checked the
+unchanged core again (it passed) and ran the 18 unfinished mutants, from the same recorded code with the same
+settings. Every file from the resumed part is marked.
+
 ## What a PASS does not show
 
 - **It is not a proof.** It shows that on these inputs the port behaved like your C, under the written rule.
@@ -147,7 +200,8 @@ this short can also print a coverage FAIL, because 1,000 cases may miss a part o
 - **break-it.sh:** the short demo that plants a bug in a copy of the sample core (see Break it yourself).
 - **mutants.sh and mutants/:** runs verimun-check on mutants of the sample core: 422 copies, each with one small
   change made by cargo-mutants 27.1.0, listed as diffs in mutants/cjson-core.json (you do not need cargo-mutants).
-  It uses break-it.sh's short settings. Our full run and its table are not published yet.
+  It uses break-it.sh's short settings. Our run over all 422 and its results are in mutants/results/ (see
+  Mutation run above).
 - **KNOWN_LIMITS.md:** the limits above, in short.
 - **SECURITY.md:** what counts as a break, how to challenge an exemption, and where to report.
 - **CHANGELOG.md:** what changed in each commit, including the fixes for checks that could pass when they should fail.

@@ -5,6 +5,29 @@ given FAIL.
 
 ## Unreleased
 
+- **Fix (outside review M1):** every box verimun-check starts drops all capabilities and runs under fixed limits:
+  processes, file size, CPU time and memory (memory is left off only for the ASan build). The limits are set and read
+  back in a probe box before any port code runs; if they can't be, the check is NOT RUN, never a PASS. It now needs
+  prlimit and checks for enough temporary space first.
+- **Fix (outside review M3):** a port that loops no longer crashes the check. Every worker run has per-case time
+  limits, every step ends in a named result, and a RESULT line is always printed. The 8 "error" mutants in the
+  mutation run were this bug; their results stay as measured.
+- **Fix (outside review H3):** no PASS with zero graded cases or with a claimed function no graded case reached; the
+  RESULT line says "m of k claimed functions exercised". More than 5% OUT_OF_DOMAIN cases on a seed or the corpus is
+  a FAIL.
+- **Fix (outside review H4):** a run that would pass with any floor off (--n-min, --unreachable, --c-file-min,
+  --c-unreachable, --unobserved, --corpus, --budget-min) prints `RESULT: NOT GRADED` and exits 3, never a plain PASS.
+  `--require-floors` makes a missing floor NOT RUN before any build. check-sample.sh sets every floor.
+- **Changed:** the check now prints every NOT RUN line (for example, not enough temp space, or a probe batch where
+  every case timed out) before its RESULT line. Before, the RESULT line only counted them. The RESULT line and the
+  exit codes are unchanged.
+- **A note on references:** some code comments in verimun-check cite DECISIONS numbers, RT7-M1 and verify.sh. Those
+  point to our internal build log and scripts, which are not published; the behaviour they describe is in this
+  changelog and the README.
+- **Changed:** mutants.sh has a new class, not-graded, for a `RESULT: NOT GRADED` mutant. Its short demo settings
+  leave some floors off, so a change the check did not notice now shows as NOT GRADED instead of PASS. It is listed
+  apart from survived but, like survived, counts against the score.
+
 - **New:** mutants/results/ holds our run over all 422 mutants: RESULTS.md, results.tsv and SURVIVORS.md. Of the 396
   mutants that build, 359 (90.66%) were caught by a mismatch with the C. The README's "Mutation run" section explains
   the result. The run was interrupted by a power loss (storm) and resumed, and the results say so.

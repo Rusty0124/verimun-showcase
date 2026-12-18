@@ -3,7 +3,8 @@
 ## What counts as a break
 
 - A port that behaves differently from your C but still gets a PASS.
-- An escape from the bwrap box that the port's code runs in.
+- An escape from the bwrap box that the port's code runs in, or getting past its limits (memory, processes, file
+  size, CPU time, capabilities).
 - An entry on one of the lists, or a line of the comparison rule, that hides a real difference (see Challenge an
   exemption).
 - verimun-check running code from the port's bundle outside its own rules (see the README: it reads only

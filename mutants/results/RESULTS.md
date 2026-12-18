@@ -23,7 +23,7 @@ Caught another way: 12, of which 8 by the core API text check and 4 by the cover
 
 ## The 8 errors: a known checker bug, counted against the score
 
-Each of these mutants makes the port loop. verimun-check's memory-error (ASan) pass runs without the per-case time limits, so the run is killed and the check crashes with no RESULT line: a crash, not a PASS. A fix is planned. Each error was retried once, as mutants.sh does.
+Each of these mutants makes the port loop. verimun-check's memory-error (ASan) pass runs without the per-case time limits, so the run is killed and the check crashes with no RESULT line: a crash, not a PASS. Fixed 2026-12-18: worker runs now have per-case time limits and a RESULT line is always printed, so a looping port ends as a named FAIL within the budget. This table was measured before the fix and stays as it was. Each error was retried once, as mutants.sh does.
 
 | # | mutant | seconds (all tries) | tries |
 |---|---|---|---|

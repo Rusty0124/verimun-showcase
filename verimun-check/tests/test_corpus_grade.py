@@ -30,7 +30,8 @@ def grade(o, p, expected):
     fails, first = check.corpus_grade(engine.compare(o, p, expected), NAMES)
     out = []
     rc = check._result(list(fails), ["cJSON_Parse"], [], "your-c/cJSON.c", "0" * 64, expected, [1], "sha256 x",
-                       "coverage x", out.append, "cjson", None, first_div=first)
+                       "coverage x", out.append, "cjson", None, first_div=first,
+                       exercised=1)      # HF-H3: the one claimed function has graded cases here
     return fails, first, rc, [l for l in out if l.startswith("RESULT:")][0]
 
 

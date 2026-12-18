@@ -17,10 +17,16 @@ checker learns to cover them.
 ```
 
 It runs verimun-check on the sample core against the C in sample/your-c/, and prints a RESULT
-line. It exits 0 only on RESULT: PASS.
+line. It exits 0 only on RESULT: PASS. RESULT: NOT GRADED (exit 3) means the port would have passed, but some of the check's floors
+(minimum cases, coverage lists, corpus, time budget) were off. The sample's own command sets them all, so it never gives
+that.
 
 **What it needs:** Linux on x86-64, Python 3 (standard library only), bwrap (bubblewrap), gcc, and a Rust toolchain
-(cargo and rustc). It uses no network.
+(cargo and rustc). It uses no network. It also needs prlimit (from util-linux, under /usr) and unprivileged user namespaces. Every
+box the check starts drops all capabilities and runs under limits on memory, processes, file size and CPU time. It
+needs about 10 GB of memory and at least 9 GB of free space for temporary files (the check asks for 8.2 GB before it starts); set TMPDIR to a folder on disk if /tmp
+is a RAM disk. On our machine it took 32 minutes on 12 CPU threads and 36 on 4, so per-core speed matters more than
+core count.
 
 **How long:** about 30 minutes on an idle 12-CPU desktop, longer on smaller or busy machines. The sample command
 allows 120 minutes; going over counts as a FAIL. (Our own evaluation used 45 minutes on this machine.)
@@ -105,6 +111,10 @@ fresh seeds of 3,000 cases); this table doesn't test that.
 | error: the check crashed instead of giving a result | 8 |
 | did not build (not counted) | 26 |
 
+This table was measured before the 2026-12-18 checker update. If you rerun mutants.sh today, a mutant the check
+does not notice shows as **not-graded** instead of survived, because its short demo settings leave some of the newer
+floors off; the CHANGELOG explains why. It still counts against the score.
+
 The 12 "caught another way" break down like this:
 - **8 by the core API text check.** It fails when the core's public items differ from the pinned list. It is a text
   check, not behaviour, and it also fails on a change that does nothing. One of the 8 is such a change: `1 << 0`
@@ -113,8 +123,10 @@ The 12 "caught another way" break down like this:
 
 **The 8 errors are a known bug in the checker, and they count against the score.** Each of those mutants makes the
 port loop. verimun-check's memory-error (ASan) pass runs without the per-case time limits, so the run is killed and
-the check crashes with no RESULT line. That is a crash, not a PASS. The 8 took about 30 hours of the run. A fix is
-planned.
+the check crashes with no RESULT line. That is a crash, not a PASS. The 8 took about 30 hours of the run.
+**Fixed 2026-12-18:** every worker run now has per-case time limits, every step ends in a named result, and a RESULT
+line is always printed, so a looping port ends as a named FAIL within the budget. The table above was measured before
+the fix and stays as it was.
 
 **The overflow caveat.** verimun-check builds the port with integer overflow checks off, the way a release build
 ships. One survivor (a counter changed from `+= 1` to `-= 1`) only wraps around in that build. A build with overflow
@@ -142,6 +154,9 @@ settings. Every file from the resumed part is marked.
 ## What a PASS does not show
 
 - **It is not a proof.** It shows that on these inputs the port behaved like your C, under the written rule.
+- **A PASS needs every claimed function exercised.** The RESULT line says "m of k claimed functions exercised", and a
+  claimed function no graded case reached is a FAIL. So is a run where more than 5% of a seed's, or the corpus's,
+  cases fall outside what your C accepts (OUT_OF_DOMAIN).
 - **Inputs outside its generators and the corpus** are not covered. The RESULT line says how many cases ran and the
   coverage they reached.
 - **The functions your C keeps** are not tested as Rust. The RESULT line lists the claimed functions and the ones

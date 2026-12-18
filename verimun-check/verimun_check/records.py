@@ -48,6 +48,11 @@ def _json(raw, where):
 
 HEADER_KEYS, REC_KEYS = {"vmc", "side", "c", "b"}, {"c", "b", "case", "rec"}
 DONE_KEYS, END_KEYS, INNER_KEYS = {"c", "b", "case", "done", "outcome", "us"}, {"c", "b", "end", "cases"}, {"step", "call", "obs"}
+STOP_KEYS = END_KEYS | {"stopped", "timeouts"}      # HF erratum E2.2: the driver's parent stopped after K timeouts
+
+
+class PortStopped(RecordError):
+    """HF erratum E2.2: a port-side worker run stopped after K consecutive timeouts (a named FAIL, never INCONCLUSIVE)."""
 
 
 def _no_float(v, where):
@@ -73,7 +78,7 @@ def load(path, side, canary, build, forbidden_canaries=()):
             if not isinstance(r, dict):
                 raise RecordError(f"{side} record line {n}: not an object")
             ks = set(r)
-            if ks not in (HEADER_KEYS, REC_KEYS, DONE_KEYS, END_KEYS):
+            if ks not in (HEADER_KEYS, REC_KEYS, DONE_KEYS, END_KEYS, STOP_KEYS):
                 raise RecordError(f"{side} record line {n}: an unknown key set {sorted(ks)}")
             if ks == REC_KEYS:
                 h = r["rec"]
@@ -103,7 +108,11 @@ def load(path, side, canary, build, forbidden_canaries=()):
             if r.get("end") is True and set(r) == END_KEYS:
                 end = r
                 continue
-            if set(r) == END_KEYS:
+            if (r.get("end") is True and set(r) == STOP_KEYS and type(r["stopped"]) is int and r["stopped"] > 0
+                    and type(r["timeouts"]) is int and r["timeouts"] >= r["stopped"]):
+                end = r
+                continue
+            if set(r) in (END_KEYS, STOP_KEYS):
                 raise RecordError(f"{side} record line {n}: a bad end line")
             i = r.get("case")
             if type(i) is not int or i < 0:

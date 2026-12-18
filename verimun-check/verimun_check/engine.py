@@ -9,6 +9,7 @@ import json
 import os
 import pathlib
 import shutil
+import time
 
 from . import box, canary, records, runner
 
@@ -86,17 +87,56 @@ def build_worker(work, side, c_dir, objects, canary_hex, build_sha, private, asa
     return out
 
 
-def run_worker(worker, script, records_out, private, timeouts=None, timeout=3600, asan=False):
-    """Runs one worker over the script in the box; the records go to records_out."""
+# ---- HF erratum E2: the budget is a deadline (E2.1); a port-side run stops after K consecutive timeouts (E2.2)
+STOP_AFTER = 20
+DEADLINE = None      # time.monotonic() value, set by the check for its own run; None: no deadline
+
+
+class BudgetOut(Exception):
+    """HF erratum E2.1: the check's budget ran out (a worker run was cut at the deadline, or a step was not started)."""
+
+
+def set_deadline(t):
+    global DEADLINE
+    DEADLINE = t
+
+
+def over():
+    return DEADLINE is not None and time.monotonic() >= DEADLINE
+
+
+def _capped(timeout):
+    """E2.1: a worker run's runner timeout is min(its own, the time left to the deadline), at least 1 s."""
+    if DEADLINE is None:
+        return timeout
+    return max(1.0, min(timeout, DEADLINE - time.monotonic()))
+
+
+def _after(res):
+    if res.get("outcome") == "timed out" and over():
+        raise BudgetOut("a worker run was cut at the deadline")
+    return res
+
+
+def _stop_env(env, stop_after):
+    if stop_after:
+        env["VMC_STOP_AFTER"] = str(int(stop_after))
+    return env
+
+
+def run_worker(worker, script, records_out, private, timeouts=None, timeout=3600, asan=False, stop_after=None):
+    """Runs one worker over the script in the box; the records go to records_out. stop_after: HF erratum E2.2, set
+    only on port-side runs."""
     rd = pathlib.Path(records_out).parent
     argv = [str(worker), str(script), str(records_out)] + ([str(timeouts)] if timeouts else [])
-    env = {"PATH": PATH, "LANG": "C", "LC_ALL": "C", "TMPDIR": "/tmp"}
+    env = _stop_env({"PATH": PATH, "LANG": "C", "LC_ALL": "C", "TMPDIR": "/tmp"}, stop_after)
     if asan:
         env["ASAN_OPTIONS"] = "detect_leaks=0:abort_on_error=0:halt_on_error=1"
         env["UBSAN_OPTIONS"] = "print_stacktrace=1:halt_on_error=1"
     ro = {pathlib.Path(worker).parent, pathlib.Path(script).parent}
-    return runner.run(box.command(private, rd, argv, env, writable=[rd], readonly=sorted(ro - {rd})), timeout,
-                      str(records_out) + ".out", str(records_out) + ".err", stdout_cap=runner.TAIL)
+    return _after(runner.run(box.command(private, rd, argv, env, writable=[rd], readonly=sorted(ro - {rd}), asan=asan,
+                                         worker=True), _capped(timeout),
+                             str(records_out) + ".out", str(records_out) + ".err", stdout_cap=runner.TAIL))
 
 
 def sha256(path):
@@ -148,23 +188,59 @@ def build_coverage_worker(work, side, c_dir, objects, canary_hex, build_sha, pri
     return out
 
 
-def run_coverage(worker, script, work, private, extra_env=None):
+def timeouts_path(script):
+    """HF-M3: the per-case timeouts file that goes with a script run by run_coverage (written next to it by the check)."""
+    script = pathlib.Path(script)
+    return script.with_name(script.stem + "_timeouts.txt")
+
+
+def run_coverage(worker, script, work, private, extra_env=None, stop_after=None):
     """Runs the coverage worker; its forked children merge into one profile pool (%m). Returns the merged profdata.
-    extra_env: BV1's own names only (VMC_OBSERVE=1: the observed run, BV1-I1)."""
+    extra_env: BV1's own names only (VMC_OBSERVE=1: the observed run, BV1-I1). HF-M3: when timeouts_path(script)
+    exists, its per-case timeouts are passed to the worker, so a port that loops costs its timeout, not the run's."""
     work = pathlib.Path(work)
     prof = work / "prof"
     prof.mkdir(parents=True, exist_ok=True)
     env = {"PATH": PATH, "LANG": "C", "LC_ALL": "C", "TMPDIR": "/tmp", "LLVM_PROFILE_FILE": str(prof / "m%4m.profraw"),
            **(extra_env or {})}
+    _stop_env(env, stop_after)
     rec = work / "cov_records.jsonl"
-    res = runner.run(box.command(private, work, [str(worker), str(script), str(rec)], env, writable=[work],
-                                 readonly=sorted({pathlib.Path(worker).parent, pathlib.Path(script).parent} - {work})),
-                     7200, work / "cov.out", work / "cov.err", stdout_cap=runner.TAIL)
+    tf = timeouts_path(script)
+    res = runner.run(box.command(private, work, [str(worker), str(script), str(rec)] + ([str(tf)] if tf.exists() else []),
+                                 env, writable=[work],
+                                 readonly=sorted({pathlib.Path(worker).parent, pathlib.Path(script).parent} - {work}),
+                                 worker=True),      # HF erratum E1: the record cap
+                     _capped(7200), work / "cov.out", work / "cov.err", stdout_cap=runner.TAIL)
+    _after(res)
+    stop = _stop_line(rec) if stop_after else None
     rec.unlink(missing_ok=True)      # never read on the coverage path; GBs per run (BV1-I1 E3.3's diagnostic)
+    if stop:      # HF erratum E2.2: named by the check, as for the graded steps
+        raise records.PortStopped(stop)
     raws = sorted(prof.glob("*.profraw"))
     if not raws:
         raise RuntimeError(f"no profile written ({res})")
     return merge_profiles(raws, work)
+
+
+def stopped_text(end):
+    """HF erratum E2.2's wording, from a stop end line (records.STOP_KEYS)."""
+    return (f"the port stopped after {end['stopped']} consecutive timeouts ({end['cases']} cases run, "
+            f"{end['timeouts']} timeouts)")
+
+
+def _stop_line(rec):
+    """The coverage run's record is not loaded (it is GBs); only its last line is read for the driver's stop line."""
+    try:
+        with open(rec, "rb") as f:
+            f.seek(0, 2)
+            f.seek(max(0, f.tell() - 4096))
+            last = f.read().splitlines()[-1:]
+        r = json.loads(last[0]) if last else None
+    except (OSError, ValueError):
+        return None
+    if isinstance(r, dict) and set(r) == records.STOP_KEYS and r.get("end") is True:
+        return stopped_text(r)
+    return None
 
 
 def merge_profiles(raws, work):
@@ -266,14 +342,16 @@ def comma_locale():
     return None
 
 
-def run_worker_env(worker, script, records_out, private, extra_env, timeouts=None, timeout=3600):
-    """run_worker with extra names from BV1's fixed list (VMC_LOCALE, ASAN_OPTIONS)."""
+def run_worker_env(worker, script, records_out, private, extra_env, timeouts=None, timeout=3600, stop_after=None):
+    """run_worker with extra names from BV1's fixed list (VMC_LOCALE, ASAN_OPTIONS). stop_after: HF erratum E2.2."""
     rd = pathlib.Path(records_out).parent
     argv = [str(worker), str(script), str(records_out)] + ([str(timeouts)] if timeouts else [])
-    env = {"PATH": PATH, "LANG": "C", "LC_ALL": "C", "TMPDIR": "/tmp", **extra_env}
+    env = _stop_env({"PATH": PATH, "LANG": "C", "LC_ALL": "C", "TMPDIR": "/tmp", **extra_env}, stop_after)
     ro = {pathlib.Path(worker).parent, pathlib.Path(script).parent}
-    return runner.run(box.command(private, rd, argv, env, writable=[rd], readonly=sorted(ro - {rd})), timeout,
-                      str(records_out) + ".out", str(records_out) + ".err", stdout_cap=runner.TAIL)
+    asan = "ASAN_OPTIONS" in extra_env      # HF-M1: an ASan worker runs without RLIMIT_AS (RT7-M1 erratum 1)
+    return _after(runner.run(box.command(private, rd, argv, env, writable=[rd], readonly=sorted(ro - {rd}), asan=asan,
+                                         worker=True), _capped(timeout),
+                             str(records_out) + ".out", str(records_out) + ".err", stdout_cap=runner.TAIL))
 
 
 def coverage_regions(worker, profdata, src_dir, work, alias=None):

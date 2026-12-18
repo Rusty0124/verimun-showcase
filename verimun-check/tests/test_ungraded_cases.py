@@ -31,7 +31,8 @@ def recs(*cases):
 def result(fails, first=None):
     out = []
     rc = check._result(list(fails), ["cJSON_Parse"], [], "your-c/cJSON.c", "0" * 64, 3, [1], "sha256 x",
-                       "coverage x", out.append, "cjson", None, first_div=first)
+                       "coverage x", out.append, "cjson", None, first_div=first,
+                       exercised=1)      # HF-H3: the one claimed function has graded cases here
     return rc, [l for l in out if l.startswith("RESULT:")][0]
 
 

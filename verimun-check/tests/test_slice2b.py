@@ -103,7 +103,7 @@ class Text(unittest.TestCase):
         self.assertEqual(report.esc(b"a\\b\x00\xff"), "a\\\\b\\x00\\xff")
         self.assertTrue(report.esc(b"x" * 500).endswith("...(500 bytes)"))
         r = report.result_line(fails=[], claimed=["f"], first_divergence=("f", b"\n\x1b[2J" + b"y" * 400), c_path="c",
-                               c_sha256="s", cases=1, kept=[], seeds=[1], tested_build="t", coverage="c", mode="m")
+                               c_sha256="s", cases=1, exercised=1, kept=[], seeds=[1], tested_build="t", coverage="c", mode="m")
         self.assertNotIn("\n", r)
         self.assertNotIn("\x1b", r)
 

@@ -41,6 +41,13 @@ def main(argv=None):
     ch.add_argument("--c-file-min", type=float, help="the floor for your C file's whole branch coverage, in percent (RD4-7)")
     ch.add_argument("--c-unreachable", help="BV1's list of your C's branch sides no input reaches (RD4-7): function, line:col, side, reason")
     ch.add_argument("--budget-min", type=float, help="the check's time budget in minutes; over it is a FAIL")
+    ch.add_argument("--ood-max", type=float,
+                    help="HF-H3: the most OUT_OF_DOMAIN cases a seed or the corpus may have, in percent. The library's "
+                         "value (5 unless its pre-registration sets one) applies by default; a stricter value is used; "
+                         "a looser one makes a run that would pass NOT GRADED (exit 3)")
+    ch.add_argument("--require-floors", action="store_true",
+                    help="HF-H4: a floor that is off (or a looser --ood-max) is NOT RUN before any build, never a PASS "
+                         "(off by default: a run with a floor off is then NOT GRADED, exit 3)")
     ch.add_argument("--keep", help="keep the work dir here (else a temporary dir, removed)")
     ch.add_argument("--unreachable", help="BV1's list of core regions no input reaches (BV1.16): function, text, occurrence, reason")
     ch.add_argument("--observation", help="BV1-I1: BV1's observation table for the library (which calls drop an output)")
@@ -87,7 +94,7 @@ def main(argv=None):
     if a.cmd == "check":
         from . import check
         return check.run(a.bundle, a.c, lib=a.lib, seeds=a.seeds, n_seeds=a.n_seeds, cases=a.cases, expect=a.expect,
-                         cflags=a.cflags, corpus=a.corpus, work=a.keep, n_min=a.n_min, c_file_min=a.c_file_min, unreachable=a.unreachable,
+                         cflags=a.cflags, corpus=a.corpus, work=a.keep, n_min=a.n_min, c_file_min=a.c_file_min, ood_max=a.ood_max, require_floors=a.require_floors, unreachable=a.unreachable,
                      c_unreachable=a.c_unreachable, budget_min=a.budget_min, observation=a.observation,
                          unobserved=a.unobserved, export=a.export)
     if a.cmd == "coverage-core":

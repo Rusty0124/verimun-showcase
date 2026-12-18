@@ -823,8 +823,8 @@ int main(int argc, char **argv) {
     if (argc < 3) { fprintf(stderr, "usage: worker <script> <records out> [<timeouts>]\n"); return 2; }
     FILE *sf = fopen(argv[1], "rb"); if (!sf) { perror("script"); return 2; }
     FILE *of = fopen(argv[2], "wb"); if (!of) { perror("records"); return 2; }
-    double tmo[1 << 16]; for (size_t i = 0; i < sizeof tmo / sizeof tmo[0]; i++) tmo[i] = 10.0;
-    if (argc > 3) { FILE *tf = fopen(argv[3], "r"); int c; double s; if (tf) { while (fscanf(tf, "%d %lf", &c, &s) == 2) if (c >= 0 && c < (1 << 16)) tmo[c] = s; fclose(tf); } }
+    static double tmo[1 << 20];      /* HF-M3 (L2): every case number the generators use */ for (size_t i = 0; i < sizeof tmo / sizeof tmo[0]; i++) tmo[i] = 10.0;
+    if (argc > 3) { FILE *tf = fopen(argv[3], "r"); int c; double s; if (tf) { while (fscanf(tf, "%d %lf", &c, &s) == 2) if (c >= 0 && c < (1 << 20)) tmo[c] = s; fclose(tf); } }
     signal(SIGPIPE, SIG_IGN);
     /* rule A1: a comma-decimal LC_NUMERIC run, recorded only; the driver otherwise never calls setlocale (the "C" locale) */
     /* RD4-9's second run: one allocation of a run-local random size before the first case shifts the heap's low address
@@ -834,6 +834,8 @@ int main(int argc, char **argv) {
         void *volatile shift = __libc_malloc(16 + (r % 65536) * 16); (void)shift;
     }
     probe_on = getenv("VMC_PROBE") != NULL;
+    const char *sa = getenv("VMC_STOP_AFTER");      /* HF erratum E2.2 */
+    int stop_after = sa ? atoi(sa) : 0, consec = 0, ntmo = 0;
     const char *loc = getenv("VMC_LOCALE");
     if (loc && *loc && !setlocale(LC_NUMERIC, loc)) { fprintf(stderr, "locale %s not available\n", loc); return 5; }
     fprintf(of, "{\"vmc\":1,\"side\":\"%s\",\"c\":\"%s\",\"b\":\"%s\"}\n", VMC_SIDE, VMC_CANARY, VMC_BUILD);
@@ -857,7 +859,7 @@ int main(int argc, char **argv) {
         close(rp[1]); close(ep[1]);
         fcntl(rp[0], F_SETFL, O_NONBLOCK); fcntl(ep[0], F_SETFL, O_NONBLOCK);
         sb_t rec = {0}, err = {0}; int timed_out = 0, ropen = 1, eopen = 1;
-        double limit = cur < (1 << 16) ? tmo[cur] : 10.0;
+        double limit = cur < (1 << 20) ? tmo[cur] : 10.0;
         while (ropen || eopen) {
             double left = limit - (now() - t0);
             if (left <= 0) { kill(pid, SIGKILL); timed_out = 1; break; }
@@ -888,6 +890,14 @@ int main(int argc, char **argv) {
         __libc_free(rec.b); __libc_free(err.b);
         for (int i = 0; i < ns; i++) __libc_free(steps[i]);
         ns = 0; cur = -1; ncase++;
+        /* HF erratum E2.2: on a port-side run (VMC_STOP_AFTER set by the engine), the parent stops after K consecutive
+         * timed-out cases and writes an end line that says so; any other outcome resets the count */
+        if (timed_out) { consec++; ntmo++; } else consec = 0;
+        if (stop_after > 0 && consec >= stop_after) {
+            fprintf(of, "{\"c\":\"%s\",\"b\":\"%s\",\"end\":true,\"cases\":%d,\"stopped\":%d,\"timeouts\":%d}\n",
+                    VMC_CANARY, VMC_BUILD, ncase, stop_after, ntmo);
+            return fclose(of) ? 4 : 0;
+        }
     }
     fprintf(of, "{\"c\":\"%s\",\"b\":\"%s\",\"end\":true,\"cases\":%d}\n", VMC_CANARY, VMC_BUILD, ncase);
     return fclose(of) ? 4 : 0;

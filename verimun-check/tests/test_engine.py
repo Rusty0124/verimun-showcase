@@ -279,16 +279,16 @@ class Report(unittest.TestCase):
                 coverage="coverage n/a", mode="bundle")
 
     def test_pass_and_scope(self):
-        r = report.result_line(fails=[], claimed=["f"], **self.base)
+        r = report.result_line(fails=[], claimed=["f"], exercised=1, **self.base)
         self.assertTrue(r.startswith("RESULT: PASS"))
         self.assertIn("1 of 1 claimed", r)
 
     def test_empty_claimed_never_passes(self):
-        r = report.result_line(fails=[], claimed=[], **self.base)
+        r = report.result_line(fails=[], claimed=[], exercised=0, **self.base)
         self.assertTrue(r.startswith("RESULT: FAIL"))
 
     def test_divergence(self):
-        r = report.result_line(fails=[], claimed=["f"], first_divergence=("f", "[1,2,3,4,5,6]"), **self.base)
+        r = report.result_line(fails=[], claimed=["f"], first_divergence=("f", "[1,2,3,4,5,6]"), exercised=1, **self.base)
         self.assertIn("first divergence in f", r)
 
 

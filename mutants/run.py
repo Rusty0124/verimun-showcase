@@ -9,13 +9,17 @@ settings below, and sort its output into one class:
   caught-other     RESULT: FAIL without a divergence (for example a crash under ASan, or a coverage FAIL); the FAIL
                    tags are listed
   survived         RESULT: PASS: the check did not notice the change
+  not-graded       RESULT: NOT GRADED (the check's exit 3 since 2026-12-18): it would have passed, but the short demo
+                   settings leave some floors off (one seed, no --n-min, no --c-file-min). Kept apart from survived,
+                   but like survived it is a change the check did not notice, so it counts against the score
   unviable         the changed core does not compile (verimun-check stops at "the glue did not build" and cargo's
                    error output shows a compile error, which is copied into the mutant's output); left out of the
                    score, as cargo-mutants does
   error            anything else (no RESULT line); the last line of output is shown. An "error" mutant is run once
                    more at once, with the same settings; the second result stands, and both outputs are kept
 
-Before any mutant, the unchanged core runs with the same settings and must give RESULT: PASS, or nothing is scored.
+Before any mutant, the unchanged core runs with the same settings and must give RESULT: PASS (or NOT GRADED, as
+above), or nothing is scored.
 It never changes this repository's files. Temporary files go in one directory under $TMPDIR (or /tmp), removed at
 the end, also on Ctrl-C.
 """
@@ -102,9 +106,11 @@ def check_cmd(bundle, work):
 
 def classify(out, cargo_err=""):
     """verimun-check's output (and, if the port did not build, cargo's error output) -> (class, detail)."""
-    m = re.search(r"^RESULT: (PASS|FAIL)(.*)$", out, re.M)
+    m = re.search(r"^RESULT: (PASS|FAIL|NOT GRADED)(.*)$", out, re.M)
     if m and m.group(1) == "PASS":
         return "survived", ""
+    if m and m.group(1) == "NOT GRADED":
+        return "not-graded", "demo settings leave floors off"
     if m and m.group(2).startswith(" — first divergence"):
         return "caught-mismatch", m.group(2)[3:120]
     if m:
@@ -185,11 +191,13 @@ def main(argv):
         logs.mkdir(exist_ok=True)
         print(f"mutants.sh: {len(pick)} of {len(muts)} mutants ({data['tool']}), seed {SEED}, 1000 cases plus the corpus "
               f"each; a SHORT DEMO setting, not a full check.")
-        print("baseline: the unchanged core first; it must PASS ...", flush=True)
+        print("baseline: the unchanged core first; it must PASS (or NOT GRADED: the demo settings leave floors off) ...",
+              flush=True)
         c, d, s = run_one(CORE, t, logs / "000-baseline.txt")
-        print(f"baseline: {'PASS' if c == 'survived' else c} ({s:.0f} s)", flush=True)
-        if c != "survived":
-            print(f"mutants.sh: the unchanged core did not PASS ({c}: {d}); no score. Output: {logs / '000-baseline.txt'}")
+        print(f"baseline: {'PASS' if c == 'survived' else 'NOT GRADED' if c == 'not-graded' else c} ({s:.0f} s)",
+              flush=True)
+        if c not in ("survived", "not-graded"):
+            print(f"mutants.sh: the unchanged core did not PASS or come back NOT GRADED ({c}: {d}); no score. Output: {logs / '000-baseline.txt'}")
             return 2
         rows, counts = [], collections.Counter()
         for n, k in enumerate(pick, 1):
@@ -219,7 +227,8 @@ def main(argv):
         if built:
             print(f"Of the {built} that built: caught by a mismatch {counts['caught-mismatch']} "
                   f"({100 * counts['caught-mismatch'] / built:.1f}%), caught by another FAIL {counts['caught-other']}, "
-                  f"survived {counts['survived']}, error {counts['error']}.")
+                  f"survived {counts['survived']}, not graded {counts['not-graded']} (counted against the score, like survived), "
+                  f"error {counts['error']}.")
         if keep:
             with open(keep / "results.tsv", "w") as f:
                 f.write("number\tmutant\tclass\tdetail\tseconds\n")

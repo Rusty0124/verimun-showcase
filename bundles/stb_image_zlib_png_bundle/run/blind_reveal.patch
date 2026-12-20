@@ -1,0 +1,11 @@
+--- a/core/src/lib.rs	2026-12-19 07:34:53.840910688 -0500
++++ b/core/src/lib.rs	2026-12-19 07:37:37.060648083 -0500
+@@ -1901,7 +1901,7 @@
+                 if ZDIST_EXTRA[zi] != 0 {
+                     dist += self.zreceive(ZDIST_EXTRA[zi]) as i32;
+                 }
+-                if (zout as i64) < dist as i64 {
++                if (zout as i64) <= dist as i64 {
+                     return Err(rs("bad dist"));
+                 }
+                 if len as usize > self.zend() - zout {

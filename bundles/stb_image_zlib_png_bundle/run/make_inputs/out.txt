@@ -1,0 +1,8 @@
+pinned: evidence/stb/stb_inputs/stb-2c980bb.tar.gz sha256 bae5a1b525316d5f410771b48f691b59f346c4a0402d79002f85217956a329df
+pinned: evidence/stb/stb_inputs/c_SHA256SUMS sha256 abd55f4f7b27fcdef868ccaef520f13ab339ecb92212f163e5bae24a77773879
+pinned: /home/l/overnight-rust-2-clone/build/stb_core_repin_2026-12-19/core.tar sha256 9ac36f9a653236a707ad90dd1ba5fc31225ef44ca83972b8622dd5e50b5437c3
+pinned: /home/l/overnight-rust-2-clone/build/stb_core_repin_2026-12-19/core_SHA256SUMS sha256 f6e7afc41bf46b05ed4e2956f4876ae82b80c12611b928e1fb3fcefa0a978c3b
+made 2026-12-19T12:40:34Z in /home/l/overnight-rust-2-clone/build/stb_ror2_2026-12-19/inputs
+stb-dev arguments:
+  --c /home/l/overnight-rust-2-clone/build/stb_ror2_2026-12-19/inputs/c/stb-2c980bb --corpus-root /home/l/overnight-rust-2-clone/build/stb_ror2_2026-12-19/inputs/c/stb-2c980bb --c-sums /home/l/overnight-rust-2-clone/build/stb_ror2_2026-12-19_clone/evidence/stb/stb_inputs/c_SHA256SUMS
+  --core /home/l/overnight-rust-2-clone/build/stb_ror2_2026-12-19/inputs/core --core-sums /home/l/overnight-rust-2-clone/build/stb_core_repin_2026-12-19/core_SHA256SUMS

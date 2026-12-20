@@ -1,0 +1,15 @@
+test_sums_and_never_plants (__main__.Patches.test_sums_and_never_plants) ... ok
+test_1_c_png_is_never_the_answer (__main__.ShimUnit.test_1_c_png_is_never_the_answer) ... ok
+test_2a_read_past_fails (__main__.ShimUnit.test_2a_read_past_fails) ... ok
+test_2b_refill_fails (__main__.ShimUnit.test_2b_refill_fails) ... ok
+test_3_4_jpeg_and_tga_through_info (__main__.ShimUnit.test_3_4_jpeg_and_tga_through_info) ... ok
+test_5_flags_and_reasons (__main__.ShimUnit.test_5_flags_and_reasons) ... ok
+test_6_the_notpng_guard (__main__.ShimUnit.test_6_the_notpng_guard) ... ok
+test_7_notpng_reason_is_the_cs (__main__.ShimUnit.test_7_notpng_reason_is_the_cs) ... ok
+test_8_notpng_reason_mismatch_fails (__main__.ShimUnit.test_8_notpng_reason_mismatch_fails) ... ok
+test_a_failed_none_leaves_the_previous_reason (__main__.ShimUnit.test_a_failed_none_leaves_the_previous_reason) ... ok
+
+----------------------------------------------------------------------
+Ran 10 tests in 15.126s
+
+OK

@@ -1,0 +1,9 @@
+test_every_counted_claimed_function_has_its_case (__main__.Coverage.test_every_counted_claimed_function_has_its_case) ... ok
+test_a_crash_is_named_at_its_own_step (__main__.StubControl.test_a_crash_is_named_at_its_own_step)
+The reviewer, on dev run (b)'s plant (c): the driver writes each step's record as it completes, so a crash ... ok
+test_every_claimed_function_fails_by_name (__main__.StubControl.test_every_claimed_function_fails_by_name) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 5.342s
+
+OK

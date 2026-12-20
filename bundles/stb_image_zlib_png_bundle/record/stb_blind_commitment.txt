@@ -1,0 +1,6 @@
+c1d23268b70d3010011fc5af11a1d8832ed9a6b75f6fafedf2b1d72de5114ecd
+
+The blind plant's sha256 (the reviewer's second plant, committed at the #267 freeze on 2026-12-19, before the second run of record).
+The patch is held by the reviewer outside the repo; builders never see it. The runner checks the given patch's
+sha256 against this line and never prints its contents. It is revealed after the run of record. The first plant
+(fe3c4958…) was revealed in the first run's evidence and is not used again.

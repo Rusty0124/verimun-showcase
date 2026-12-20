@@ -1,0 +1,25 @@
+test_scaled_and_offset (__main__.CovTimeouts.test_scaled_and_offset) ... ok
+test_the_plain_timeouts_are_unchanged (__main__.CovTimeouts.test_the_plain_timeouts_are_unchanged) ... ok
+test_a_wrong_lockfile_is_a_fail_before_any_build (__main__.DevGates.test_a_wrong_lockfile_is_a_fail_before_any_build) ... ok
+test_core_sums_required (__main__.DevGates.test_core_sums_required) ... ok
+test_require_floors_is_not_run_before_any_build (__main__.DevGates.test_require_floors_is_not_run_before_any_build) ... ok
+test_by_the_markers (__main__.ExcludeGiven.test_by_the_markers) ... ok
+test_names (__main__.FloorsOff.test_names) ... ok
+test_a_success_with_a_leak_difference_stays_different (__main__.LeakRule.test_a_success_with_a_leak_difference_stays_different) ... ok
+test_another_difference_is_untouched (__main__.LeakRule.test_another_difference_is_untouched) ... ok
+test_c_leaks_on_a_failure (__main__.LeakRule.test_c_leaks_on_a_failure) ... ok
+test_port_leaks_stays_different (__main__.LeakRule.test_port_leaks_stays_different) ... ok
+test_the_shared_compare_is_unchanged (__main__.LeakRule.test_the_shared_compare_is_unchanged) ... ok
+test_not_graded_and_the_clause (__main__.Result.test_not_graded_and_the_clause) ... ok
+test_wording (__main__.Result.test_wording) ... ok
+test_one_compiler_for_the_c_and_the_fallback (__main__.SameCompiler.test_one_compiler_for_the_c_and_the_fallback) ... ok
+test_the_result_names_the_compiler (__main__.SameCompiler.test_the_result_names_the_compiler) ... ok
+test_scaled (__main__.SanTimeouts.test_scaled) ... ok
+test_the_pass_uses_them (__main__.SanTimeouts.test_the_pass_uses_them) ... ok
+test_per_function_keys (__main__.ShimEvents.test_per_function_keys) ... ok
+test_the_shim_emits_them (__main__.ShimEvents.test_the_shim_emits_them) ... ok
+
+----------------------------------------------------------------------
+Ran 20 tests in 0.175s
+
+OK

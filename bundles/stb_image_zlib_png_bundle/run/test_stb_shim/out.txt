@@ -1,0 +1,17 @@
+test_default_unchanged_and_libs_last (__main__.BuildWorkerArgv.test_default_unchanged_and_libs_last) ... ok
+test_the_shim_crate_is_clippy_clean (__main__.Clippy.test_the_shim_crate_is_clippy_clean) ... ok
+test_definition (__main__.GivenRegion.test_definition) ... ok
+test_refusals (__main__.GivenRegion.test_refusals) ... ok
+test_check_stb_run_gives_a_fail_not_a_run (__main__.NoSumsFailsClosed.test_check_stb_run_gives_a_fail_not_a_run) ... ok
+test_prepare_refuses_none_without_the_flag (__main__.NoSumsFailsClosed.test_prepare_refuses_none_without_the_flag) ... ok
+test_prepare_refuses_an_extra_file_and_a_changed_byte (__main__.PinnedCore.test_prepare_refuses_an_extra_file_and_a_changed_byte) ... ok
+test_the_given_pin (__main__.PinnedCore.test_the_given_pin) ... ok
+test_buf_only_len_and_as_slice (__main__.Static.test_buf_only_len_and_as_slice) ... ok
+test_c_png_steps_return_nothing (__main__.Static.test_c_png_steps_return_nothing) ... ok
+test_no_forbidden_name (__main__.Static.test_no_forbidden_name) ... ok
+test_only_the_allowed_core_api (__main__.Static.test_only_the_allowed_core_api) ... ok
+
+----------------------------------------------------------------------
+Ran 12 tests in 0.238s
+
+OK

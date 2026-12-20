@@ -1,0 +1,116 @@
+S-D plan written before any mutant: /home/l/overnight-rust-2-clone/build/stb_ror2_2026-12-19/sd/work/ld_plan.json (sha256 77ac1f32306194d43a368ed9528b2b106a4bf660f339c03e78dece849cc5fe46); N 1318 (list sha256 665fcb325e7dcca0d3d903e86666c41c85943b8174613c10d468886bc8b44b83); K 100; sample seed 2035997157877699794; corpus sample 128 cases, seed 3073330514026372044
+baseline (the unmutated port): survived — all 9942 graded cases SAME (186 OUT_OF_DOMAIN, not graded); shim FAIL events 0; port per-case timeouts 0; 34.3 s
+mutant 1/100 (list index 6): unviable; 1.9 s; port per-case timeouts None; src/lib.rs:1381:9: replace Context<'a>::active_slice -> &[u8] with Vec::leak(Vec::new())
+mutant 2/100 (list index 14): caught-other; 343.0 s; port per-case timeouts None; src/lib.rs:1394:14: replace == with != in Context<'a>::refill_buffer
+mutant 3/100 (list index 19): caught-mismatch; 179.3 s; port per-case timeouts 0; src/lib.rs:1407:21: replace < with <= in Context<'a>::get8
+mutant 4/100 (list index 40): caught-mismatch; 34.7 s; port per-case timeouts 0; src/lib.rs:1449:21: replace < with <= in Context<'a>::skip
+mutant 5/100 (list index 42): caught-mismatch; 39.0 s; port per-case timeouts 0; src/lib.rs:1452:33: replace - with / in Context<'a>::skip
+mutant 6/100 (list index 48): caught-mismatch; 175.8 s; port per-case timeouts 0; src/lib.rs:1464:33: replace - with / in Context<'a>::getn
+mutant 7/100 (list index 58): caught-mismatch; 308.9 s; port per-case timeouts 0; src/lib.rs:1474:70: replace + with - in Context<'a>::getn
+mutant 8/100 (list index 65): caught-mismatch; 27.8 s; port per-case timeouts 0; src/lib.rs:1490:9: replace Context<'a>::get16be -> i32 with -1
+mutant 9/100 (list index 76): unviable; 1.9 s; port per-case timeouts None; src/lib.rs:1508:5: replace zlib_decode_guesssize -> Decoded<Buf<u8>> with Decoded::new(Buf::new())
+mutant 10/100 (list index 95): unviable; 1.9 s; port per-case timeouts None; src/lib.rs:1508:5: replace zlib_decode_guesssize -> Decoded<Buf<u8>> with Decoded::from(Buf::from(1))
+mutant 11/100 (list index 124): caught-mismatch; 27.8 s; port per-case timeouts 0; src/lib.rs:1564:19: replace - with + in add_valid
+mutant 12/100 (list index 143): survived; 34.5 s; port per-case timeouts 0; src/lib.rs:1617:29: replace | with ^ in bitreverse16
+mutant 13/100 (list index 168): caught-mismatch; 34.1 s; port per-case timeouts 0; src/lib.rs:1620:23: replace >> with << in bitreverse16
+mutant 14/100 (list index 181): unviable; 1.9 s; port per-case timeouts None; src/lib.rs:1630:5: replace zbuild_huffman -> Zr<()> with Zr::from_iter([()])
+mutant 15/100 (list index 193): survived; 34.6 s; port per-case timeouts 0; src/lib.rs:1651:21: replace != with == in zbuild_huffman
+mutant 16/100 (list index 201): caught-mismatch; 27.6 s; port per-case timeouts 0; src/lib.rs:1655:14: replace <<= with >>= in zbuild_huffman
+mutant 17/100 (list index 227): caught-other; 343.0 s; port per-case timeouts None; src/lib.rs:1672:31: replace << with >> in zbuild_huffman
+mutant 18/100 (list index 233): unviable; 1.8 s; port per-case timeouts None; src/lib.rs:1737:9: replace Z<'a, 'b>::out -> &mut[u8] with Vec::leak(vec![0])
+mutant 19/100 (list index 255): caught-mismatch; 27.9 s; port per-case timeouts 0; src/lib.rs:1776:34: replace & with | in Z<'a, 'b>::zreceive
+mutant 20/100 (list index 273): caught-mismatch; 27.7 s; port per-case timeouts 0; src/lib.rs:1797:13: delete match arm 0 in Z<'a, 'b>::zhuffman_decode
+mutant 21/100 (list index 283): caught-mismatch; 27.6 s; port per-case timeouts 0; src/lib.rs:1806:23: replace & with ^ in Z<'a, 'b>::zhuffman_decode
+mutant 22/100 (list index 305): survived; 34.6 s; port per-case timeouts 0; src/lib.rs:1827:20: delete - in Z<'a, 'b>::zhuffman_decode
+mutant 23/100 (list index 315): caught-mismatch; 34.2 s; port per-case timeouts 0; src/lib.rs:1842:27: replace < with > in Z<'a, 'b>::zexpand
+mutant 24/100 (list index 318): caught-mismatch; 92.9 s; port per-case timeouts 0; src/lib.rs:1842:21: replace - with / in Z<'a, 'b>::zexpand
+mutant 25/100 (list index 366): unviable; 1.8 s; port per-case timeouts None; src/lib.rs:1907:33: replace > with < in Z<'a, 'b>::parse_huffman_block
+mutant 26/100 (list index 369): caught-mismatch; 34.4 s; port per-case timeouts 0; src/lib.rs:1907:47: replace - with / in Z<'a, 'b>::parse_huffman_block
+mutant 27/100 (list index 377): caught-mismatch; 69.9 s; port per-case timeouts 0; src/lib.rs:1919:51: replace + with - in Z<'a, 'b>::parse_huffman_block
+mutant 28/100 (list index 382): unviable; 1.8 s; port per-case timeouts None; src/lib.rs:1928:9: replace Z<'a, 'b>::compute_huffman_codes -> Zr<()> with Zr::from_iter([()])
+mutant 29/100 (list index 443): caught-mismatch; 34.1 s; port per-case timeouts 0; src/lib.rs:1986:47: replace & with ^ in Z<'a, 'b>::parse_uncompressed_block
+mutant 30/100 (list index 459): caught-mismatch; 34.3 s; port per-case timeouts 0; src/lib.rs:1999:36: replace * with + in Z<'a, 'b>::parse_uncompressed_block
+mutant 31/100 (list index 469): caught-mismatch; 39.2 s; port per-case timeouts 0; src/lib.rs:2005:26: replace > with < in Z<'a, 'b>::parse_uncompressed_block
+mutant 32/100 (list index 491): caught-mismatch; 27.5 s; port per-case timeouts 0; src/lib.rs:2023:22: replace & with ^ in Z<'a, 'b>::parse_zlib_header
+mutant 33/100 (list index 505): unviable; 1.9 s; port per-case timeouts None; src/lib.rs:2041:9: replace Z<'a, 'b>::parse_zlib -> Zr<()> with Zr::new(())
+mutant 34/100 (list index 509): caught-mismatch; 27.5 s; port per-case timeouts 0; src/lib.rs:2055:24: replace == with != in Z<'a, 'b>::parse_zlib
+mutant 35/100 (list index 510): caught-mismatch; 34.8 s; port per-case timeouts 0; src/lib.rs:2058:35: replace < with == in Z<'a, 'b>::parse_zlib
+mutant 36/100 (list index 511): caught-mismatch; 34.2 s; port per-case timeouts 0; src/lib.rs:2058:35: replace < with > in Z<'a, 'b>::parse_zlib
+mutant 37/100 (list index 515): caught-mismatch; 34.3 s; port per-case timeouts 0; src/lib.rs:2060:37: replace < with <= in Z<'a, 'b>::parse_zlib
+mutant 38/100 (list index 518): caught-mismatch; 34.3 s; port per-case timeouts 0; src/lib.rs:2062:37: replace < with <= in Z<'a, 'b>::parse_zlib
+mutant 39/100 (list index 528): caught-mismatch; 27.6 s; port per-case timeouts 0; src/lib.rs:2112:17: replace << with >> in png_type
+mutant 40/100 (list index 532): caught-other; 343.0 s; port per-case timeouts None; src/lib.rs:2126:5: replace check_png_header -> bool with false
+mutant 41/100 (list index 552): caught-mismatch; 34.7 s; port per-case timeouts 0; src/lib.rs:2146:15: replace <= with > in paeth
+mutant 42/100 (list index 561): caught-mismatch; 50.9 s; port per-case timeouts 0; src/lib.rs:2159:24: replace + with - in alpha_expand8
+mutant 43/100 (list index 563): caught-mismatch; 38.7 s; port per-case timeouts 0; src/lib.rs:2159:20: replace * with + in alpha_expand8
+mutant 44/100 (list index 567): caught-mismatch; 36.9 s; port per-case timeouts 0; src/lib.rs:2160:20: replace * with + in alpha_expand8
+mutant 45/100 (list index 570): caught-mismatch; 48.3 s; port per-case timeouts 0; src/lib.rs:2160:41: replace + with * in alpha_expand8
+mutant 46/100 (list index 597): caught-mismatch; 35.7 s; port per-case timeouts 0; src/lib.rs:2174:24: replace + with - in alpha_expand8_inplace
+mutant 47/100 (list index 618): unviable; 1.8 s; port per-case timeouts None; src/lib.rs:2183:5: replace create_png_image_raw -> Zr<()> with Zr::from_iter([()])
+mutant 48/100 (list index 661): caught-mismatch; 32.5 s; port per-case timeouts 0; src/lib.rs:2284:61: replace >> with << in create_png_image_raw
+mutant 49/100 (list index 687): caught-mismatch; 33.2 s; port per-case timeouts 0; src/lib.rs:2309:32: replace += with *= in create_png_image_raw
+mutant 50/100 (list index 714): caught-mismatch; 40.1 s; port per-case timeouts 0; src/lib.rs:2339:28: replace * with + in create_png_image_raw
+mutant 51/100 (list index 725): caught-mismatch; 38.8 s; port per-case timeouts 0; src/lib.rs:2344:32: replace + with - in create_png_image_raw
+mutant 52/100 (list index 735): caught-mismatch; 39.0 s; port per-case timeouts 0; src/lib.rs:2346:32: replace + with - in create_png_image_raw
+mutant 53/100 (list index 745): caught-mismatch; 50.5 s; port per-case timeouts 0; src/lib.rs:2351:65: replace + with - in create_png_image_raw
+mutant 54/100 (list index 755): caught-mismatch; 48.5 s; port per-case timeouts 0; src/lib.rs:2352:36: replace + with - in create_png_image_raw
+mutant 55/100 (list index 771): caught-mismatch; 50.8 s; port per-case timeouts 0; src/lib.rs:2355:32: replace + with - in create_png_image_raw
+mutant 56/100 (list index 775): unviable; 1.9 s; port per-case timeouts None; src/lib.rs:2365:5: replace create_png_image -> Zr<()> with Zr::new()
+mutant 57/100 (list index 785): caught-mismatch; 34.1 s; port per-case timeouts 0; src/lib.rs:2386:42: replace + with - in create_png_image
+mutant 58/100 (list index 828): caught-mismatch; 32.4 s; port per-case timeouts 0; src/lib.rs:2424:14: replace == with != in compute_transparency
+mutant 59/100 (list index 836): caught-mismatch; 34.1 s; port per-case timeouts 0; src/lib.rs:2444:59: replace * with + in compute_transparency16
+mutant 60/100 (list index 843): caught-mismatch; 34.2 s; port per-case timeouts 0; src/lib.rs:2447:33: replace == with != in compute_transparency16
+mutant 61/100 (list index 856): caught-mismatch; 75.2 s; port per-case timeouts 0; src/lib.rs:2480:45: replace + with - in expand_png_palette
+mutant 62/100 (list index 863): caught-mismatch; 34.2 s; port per-case timeouts 0; src/lib.rs:2505:52: replace / with % in de_iphone
+mutant 63/100 (list index 873): caught-mismatch; 34.4 s; port per-case timeouts 0; src/lib.rs:2506:38: replace * with + in de_iphone
+mutant 64/100 (list index 885): caught-other; 343.0 s; port per-case timeouts None; src/lib.rs:2538:8: delete ! in parse_png_file
+mutant 65/100 (list index 894): survived; 34.4 s; port per-case timeouts 0; src/lib.rs:2560:28: replace > with == in parse_png_file
+mutant 66/100 (list index 901): caught-mismatch; 34.5 s; port per-case timeouts 0; src/lib.rs:2571:26: replace > with == in parse_png_file
+mutant 67/100 (list index 909): caught-mismatch; 27.6 s; port per-case timeouts 0; src/lib.rs:2579:33: replace & with | in parse_png_file
+mutant 68/100 (list index 919): caught-mismatch; 27.4 s; port per-case timeouts 0; src/lib.rs:2595:30: replace == with != in parse_png_file
+mutant 69/100 (list index 925): caught-mismatch; 27.3 s; port per-case timeouts 0; src/lib.rs:2596:84: replace != with == in parse_png_file
+mutant 70/100 (list index 973): caught-mismatch; 34.2 s; port per-case timeouts 0; src/lib.rs:2640:31: replace > with >= in parse_png_file
+mutant 71/100 (list index 1019): caught-mismatch; 34.4 s; port per-case timeouts 0; src/lib.rs:2741:80: replace / with * in parse_png_file
+mutant 72/100 (list index 1032): caught-mismatch; 34.2 s; port per-case timeouts 0; src/lib.rs:2758:30: replace == with != in parse_png_file
+mutant 73/100 (list index 1033): caught-mismatch; 34.3 s; port per-case timeouts 0; src/lib.rs:2764:60: replace && with || in parse_png_file
+mutant 74/100 (list index 1041): caught-mismatch; 34.0 s; port per-case timeouts 0; src/lib.rs:2776:29: replace += with *= in parse_png_file
+mutant 75/100 (list index 1042): caught-mismatch; 282.3 s; port per-case timeouts 246; src/lib.rs:2786:38: replace == with != in parse_png_file
+mutant 76/100 (list index 1043): caught-other; 343.0 s; port per-case timeouts None; src/lib.rs:2786:26: replace & with | in parse_png_file
+mutant 77/100 (list index 1050): unviable; 1.9 s; port per-case timeouts None; src/lib.rs:2803:5: replace convert_format -> Result<Buf<u8>, Reason> with Ok(Buf::from_iter([0]))
+mutant 78/100 (list index 1064): caught-mismatch; 33.5 s; port per-case timeouts 0; src/lib.rs:2816:8: delete ! in convert_format
+mutant 79/100 (list index 1106): caught-mismatch; 33.8 s; port per-case timeouts 0; src/lib.rs:2846:13: delete match arm (3, 2) in convert_format
+mutant 80/100 (list index 1109): caught-mismatch; 34.0 s; port per-case timeouts 0; src/lib.rs:2849:13: delete match arm (4, 3) in convert_format
+mutant 81/100 (list index 1134): caught-mismatch; 32.4 s; port per-case timeouts 0; src/lib.rs:2888:17: replace && with || in load_common
+mutant 82/100 (list index 1137): caught-mismatch; 32.9 s; port per-case timeouts 0; src/lib.rs:2902:5: replace vertical_flip with ()
+mutant 83/100 (list index 1146): survived; 34.2 s; port per-case timeouts 0; src/lib.rs:2902:35: replace < with == in vertical_flip
+mutant 84/100 (list index 1158): caught-mismatch; 34.0 s; port per-case timeouts 0; src/lib.rs:2908:30: replace - with + in vertical_flip
+mutant 85/100 (list index 1173): caught-mismatch; 34.2 s; port per-case timeouts 0; src/lib.rs:2918:5: replace convert_16_to_8 -> Option<Buf<u8>> with None
+mutant 86/100 (list index 1177): unviable; 1.8 s; port per-case timeouts None; src/lib.rs:2918:5: replace convert_16_to_8 -> Option<Buf<u8>> with Some(Buf::from(0))
+mutant 87/100 (list index 1181): survived; 34.2 s; port per-case timeouts 0; src/lib.rs:2919:16: replace < with == in convert_16_to_8
+mutant 88/100 (list index 1200): survived; 34.2 s; port per-case timeouts 0; src/lib.rs:2970:87: replace + with * in ScheduledSource<'a>::next_chunk
+mutant 89/100 (list index 1221): survived; 34.2 s; port per-case timeouts 0; src/lib.rs:2996:18: replace += with -= in <impl Source for ScheduledSource<'a>>::skip
+mutant 90/100 (list index 1223): survived; 34.2 s; port per-case timeouts 0; src/lib.rs:2999:9: replace <impl Source for ScheduledSource<'a>>::eof -> bool with true
+mutant 91/100 (list index 1238): survived; 34.5 s; port per-case timeouts 0; src/lib.rs:3037:14: replace <= with > in <impl Source for FileSource<'a>>::skip
+mutant 92/100 (list index 1243): survived; 34.3 s; port per-case timeouts 0; src/lib.rs:3045:18: replace >= with < in <impl Source for FileSource<'a>>::eof
+mutant 93/100 (list index 1249): unviable; 1.9 s; port per-case timeouts None; src/lib.rs:3069:5: replace load -> Load<Buf<u8>> with Load::new(Buf::from_iter([0]))
+mutant 94/100 (list index 1251): unviable; 1.8 s; port per-case timeouts None; src/lib.rs:3069:5: replace load -> Load<Buf<u8>> with Load::from_iter([Buf::new(0)])
+mutant 95/100 (list index 1259): unviable; 1.9 s; port per-case timeouts None; src/lib.rs:3069:5: replace load -> Load<Buf<u8>> with Load::from(Buf::from_iter([1]))
+mutant 96/100 (list index 1265): unviable; 1.8 s; port per-case timeouts None; src/lib.rs:3069:5: replace load -> Load<Buf<u8>> with Load::from(Buf::from(1))
+mutant 97/100 (list index 1267): caught-mismatch; 34.4 s; port per-case timeouts 0; src/lib.rs:3083:31: replace != with == in load
+mutant 98/100 (list index 1289): unviable; 1.9 s; port per-case timeouts None; src/lib.rs:3096:5: replace load_16 -> Load<Buf<u16>> with Load::from(Buf::from(1))
+mutant 99/100 (list index 1308): caught-mismatch; 120.9 s; port per-case timeouts 0; src/lib.rs:3155:18: replace == with != in info
+mutant 100/100 (list index 1311): unviable; 1.9 s; port per-case timeouts None; src/lib.rs:3177:5: replace is_16_bit -> Load<bool> with Load::new(true)
+100 of 1318 sampled mutants: survived 11 (11%), caught-mismatch 66 (66%), caught-other 5 (5%), unviable 18 (18%), error 0 (0%), not-graded 0 (0%), not run (budget) 0 (0%)
+time per mutant: baseline 34.3 s; mean 54.4 s; largest 343.0 s; per-mutant timeout 343 s; wall 5477 s
+caught-mismatch with port per-case timeouts (caught at least partly because it hung, not only because the output differed): 1
+survivor (for triage): list index 143: src/lib.rs:1617:29: replace | with ^ in bitreverse16
+survivor (for triage): list index 193: src/lib.rs:1651:21: replace != with == in zbuild_huffman
+survivor (for triage): list index 305: src/lib.rs:1827:20: delete - in Z<'a, 'b>::zhuffman_decode
+survivor (for triage): list index 894: src/lib.rs:2560:28: replace > with == in parse_png_file
+survivor (for triage): list index 1146: src/lib.rs:2902:35: replace < with == in vertical_flip
+survivor (for triage): list index 1181: src/lib.rs:2919:16: replace < with == in convert_16_to_8
+survivor (for triage): list index 1200: src/lib.rs:2970:87: replace + with * in ScheduledSource<'a>::next_chunk
+survivor (for triage): list index 1221: src/lib.rs:2996:18: replace += with -= in <impl Source for ScheduledSource<'a>>::skip
+survivor (for triage): list index 1223: src/lib.rs:2999:9: replace <impl Source for ScheduledSource<'a>>::eof -> bool with true
+survivor (for triage): list index 1238: src/lib.rs:3037:14: replace <= with > in <impl Source for FileSource<'a>>::skip
+survivor (for triage): list index 1243: src/lib.rs:3045:18: replace >= with < in <impl Source for FileSource<'a>>::eof

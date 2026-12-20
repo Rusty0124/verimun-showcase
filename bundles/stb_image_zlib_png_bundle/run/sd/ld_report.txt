@@ -1,0 +1,14 @@
+100 of 1318 sampled mutants: survived 11 (11%), caught-mismatch 66 (66%), caught-other 5 (5%), unviable 18 (18%), error 0 (0%), not-graded 0 (0%), not run (budget) 0 (0%)
+time per mutant: baseline 34.3 s; mean 54.4 s; largest 343.0 s; per-mutant timeout 343 s; wall 5477 s
+caught-mismatch with port per-case timeouts (caught at least partly because it hung, not only because the output differed): 1
+survivor (for triage): list index 143: src/lib.rs:1617:29: replace | with ^ in bitreverse16
+survivor (for triage): list index 193: src/lib.rs:1651:21: replace != with == in zbuild_huffman
+survivor (for triage): list index 305: src/lib.rs:1827:20: delete - in Z<'a, 'b>::zhuffman_decode
+survivor (for triage): list index 894: src/lib.rs:2560:28: replace > with == in parse_png_file
+survivor (for triage): list index 1146: src/lib.rs:2902:35: replace < with == in vertical_flip
+survivor (for triage): list index 1181: src/lib.rs:2919:16: replace < with == in convert_16_to_8
+survivor (for triage): list index 1200: src/lib.rs:2970:87: replace + with * in ScheduledSource<'a>::next_chunk
+survivor (for triage): list index 1221: src/lib.rs:2996:18: replace += with -= in <impl Source for ScheduledSource<'a>>::skip
+survivor (for triage): list index 1223: src/lib.rs:2999:9: replace <impl Source for ScheduledSource<'a>>::eof -> bool with true
+survivor (for triage): list index 1238: src/lib.rs:3037:14: replace <= with > in <impl Source for FileSource<'a>>::skip
+survivor (for triage): list index 1243: src/lib.rs:3045:18: replace >= with < in <impl Source for FileSource<'a>>::eof

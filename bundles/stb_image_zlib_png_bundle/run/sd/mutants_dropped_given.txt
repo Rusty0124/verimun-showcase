@@ -1,0 +1,429 @@
+cargo-mutants listed 1746 (sha256 fd13614e2cb844a7ee38b4e96b4fdd1ac9e283fdc6d18dc24d816d285bca5980); 428 inside the given region dropped (condition 5); 1318 kept
+src/lib.rs:93:13: replace alloc::Buf<T>::len -> usize with 0
+src/lib.rs:93:13: replace alloc::Buf<T>::len -> usize with 1
+src/lib.rs:97:13: replace alloc::Buf<T>::is_empty -> bool with true
+src/lib.rs:97:13: replace alloc::Buf<T>::is_empty -> bool with false
+src/lib.rs:101:13: replace alloc::Buf<T>::as_slice -> &[T] with Vec::leak(Vec::new())
+src/lib.rs:101:13: replace alloc::Buf<T>::as_slice -> &[T] with Vec::leak(vec![Default::default()])
+src/lib.rs:105:13: replace alloc::Buf<T>::as_mut_slice -> &mut[T] with Vec::leak(Vec::new())
+src/lib.rs:105:13: replace alloc::Buf<T>::as_mut_slice -> &mut[T] with Vec::leak(vec![Default::default()])
+src/lib.rs:111:13: replace alloc::Buf<T>::into_vec -> Vec<T> with vec![]
+src/lib.rs:111:13: replace alloc::Buf<T>::into_vec -> Vec<T> with vec![Default::default()]
+src/lib.rs:118:9: replace alloc::try_zeroed -> Option<Buf<T>> with None
+src/lib.rs:118:9: replace alloc::try_zeroed -> Option<Buf<T>> with Some(Buf::new())
+src/lib.rs:118:9: replace alloc::try_zeroed -> Option<Buf<T>> with Some(Buf::from_iter([Default::default()]))
+src/lib.rs:118:9: replace alloc::try_zeroed -> Option<Buf<T>> with Some(Buf::new(Default::default()))
+src/lib.rs:118:9: replace alloc::try_zeroed -> Option<Buf<T>> with Some(Buf::from(Default::default()))
+src/lib.rs:127:9: replace alloc::try_grow -> bool with true
+src/lib.rs:127:9: replace alloc::try_grow -> bool with false
+src/lib.rs:127:20: replace > with == in alloc::try_grow
+src/lib.rs:127:20: replace > with < in alloc::try_grow
+src/lib.rs:127:20: replace > with >= in alloc::try_grow
+src/lib.rs:130:20: replace <= with > in alloc::try_grow
+src/lib.rs:134:34: replace - with + in alloc::try_grow
+src/lib.rs:134:34: replace - with / in alloc::try_grow
+src/lib.rs:159:9: replace alloc::put_i32 with ()
+src/lib.rs:159:20: replace + with - in alloc::put_i32
+src/lib.rs:159:20: replace + with * in alloc::put_i32
+src/lib.rs:163:9: replace alloc::put_u32 with ()
+src/lib.rs:163:20: replace + with - in alloc::put_u32
+src/lib.rs:163:20: replace + with * in alloc::put_u32
+src/lib.rs:167:9: replace alloc::put_i64 with ()
+src/lib.rs:167:20: replace + with - in alloc::put_i64
+src/lib.rs:167:20: replace + with * in alloc::put_i64
+src/lib.rs:171:9: replace alloc::err_record -> Transformed with Default::default()
+src/lib.rs:171:28: delete - in alloc::err_record
+src/lib.rs:179:9: replace alloc::cut -> Vec<u8> with vec![]
+src/lib.rs:179:9: replace alloc::cut -> Vec<u8> with vec![0]
+src/lib.rs:179:9: replace alloc::cut -> Vec<u8> with vec![1]
+src/lib.rs:204:9: replace alloc::render_reason -> Option<Buf<u8>> with None
+src/lib.rs:204:9: replace alloc::render_reason -> Option<Buf<u8>> with Some(Buf::new())
+src/lib.rs:204:9: replace alloc::render_reason -> Option<Buf<u8>> with Some(Buf::from_iter([0]))
+src/lib.rs:204:9: replace alloc::render_reason -> Option<Buf<u8>> with Some(Buf::new(0))
+src/lib.rs:204:9: replace alloc::render_reason -> Option<Buf<u8>> with Some(Buf::from(0))
+src/lib.rs:204:9: replace alloc::render_reason -> Option<Buf<u8>> with Some(Buf::from_iter([1]))
+src/lib.rs:204:9: replace alloc::render_reason -> Option<Buf<u8>> with Some(Buf::new(1))
+src/lib.rs:204:9: replace alloc::render_reason -> Option<Buf<u8>> with Some(Buf::from(1))
+src/lib.rs:216:54: replace == with != in alloc::render_reason
+src/lib.rs:219:31: replace < with == in alloc::render_reason
+src/lib.rs:219:31: replace < with > in alloc::render_reason
+src/lib.rs:219:31: replace < with <= in alloc::render_reason
+src/lib.rs:229:9: replace alloc::zlib_decode_malloc_guesssize_wire -> Result<Transformed, super::NotTranslated> with Ok(Default::default())
+src/lib.rs:229:23: replace < with == in alloc::zlib_decode_malloc_guesssize_wire
+src/lib.rs:229:23: replace < with > in alloc::zlib_decode_malloc_guesssize_wire
+src/lib.rs:229:23: replace < with <= in alloc::zlib_decode_malloc_guesssize_wire
+src/lib.rs:233:25: replace == with != in alloc::zlib_decode_malloc_guesssize_wire
+src/lib.rs:249:9: replace alloc::zlib_decode_guesssize_headerflag_wire -> Result<Transformed, super::NotTranslated> with Ok(Default::default())
+src/lib.rs:249:23: replace < with == in alloc::zlib_decode_guesssize_headerflag_wire
+src/lib.rs:249:23: replace < with > in alloc::zlib_decode_guesssize_headerflag_wire
+src/lib.rs:249:23: replace < with <= in alloc::zlib_decode_guesssize_headerflag_wire
+src/lib.rs:253:25: replace == with != in alloc::zlib_decode_guesssize_headerflag_wire
+src/lib.rs:256:36: replace != with == in alloc::zlib_decode_guesssize_headerflag_wire
+src/lib.rs:262:9: replace alloc::zlib_decode_malloc_wire -> Result<Transformed, super::NotTranslated> with Ok(Default::default())
+src/lib.rs:267:9: replace alloc::zlib_decode_noheader_malloc_wire -> Result<Transformed, super::NotTranslated> with Ok(Default::default())
+src/lib.rs:273:9: replace alloc::encode_zlib_guess -> Result<Transformed, super::NotTranslated> with Ok(Default::default())
+src/lib.rs:274:24: replace == with != in alloc::encode_zlib_guess
+src/lib.rs:293:30: replace + with - in alloc::encode_zlib_guess
+src/lib.rs:293:30: replace + with * in alloc::encode_zlib_guess
+src/lib.rs:294:25: replace > with == in alloc::encode_zlib_guess
+src/lib.rs:294:25: replace > with < in alloc::encode_zlib_guess
+src/lib.rs:294:25: replace > with >= in alloc::encode_zlib_guess
+src/lib.rs:300:24: replace + with - in alloc::encode_zlib_guess
+src/lib.rs:300:24: replace + with * in alloc::encode_zlib_guess
+src/lib.rs:305:30: replace + with - in alloc::encode_zlib_guess
+src/lib.rs:305:30: replace + with * in alloc::encode_zlib_guess
+src/lib.rs:306:25: replace > with == in alloc::encode_zlib_guess
+src/lib.rs:306:25: replace > with < in alloc::encode_zlib_guess
+src/lib.rs:306:25: replace > with >= in alloc::encode_zlib_guess
+src/lib.rs:311:24: replace + with - in alloc::encode_zlib_guess
+src/lib.rs:311:24: replace + with * in alloc::encode_zlib_guess
+src/lib.rs:320:9: replace alloc::zlib_decode_buffer_wire -> Result<Transformed, super::NotTranslated> with Ok(Default::default())
+src/lib.rs:325:9: replace alloc::zlib_decode_noheader_buffer_wire -> Result<Transformed, super::NotTranslated> with Ok(Default::default())
+src/lib.rs:329:9: replace alloc::encode_zlib_into -> Result<Transformed, super::NotTranslated> with Ok(Default::default())
+src/lib.rs:329:23: replace < with == in alloc::encode_zlib_into
+src/lib.rs:329:23: replace < with > in alloc::encode_zlib_into
+src/lib.rs:329:23: replace < with <= in alloc::encode_zlib_into
+src/lib.rs:333:17: replace > with == in alloc::encode_zlib_into
+src/lib.rs:333:17: replace > with < in alloc::encode_zlib_into
+src/lib.rs:333:17: replace > with >= in alloc::encode_zlib_into
+src/lib.rs:342:34: replace match guard reason == super::NOT_TRANSLATED with true in alloc::encode_zlib_into
+src/lib.rs:342:34: replace match guard reason == super::NOT_TRANSLATED with false in alloc::encode_zlib_into
+src/lib.rs:342:41: replace == with != in alloc::encode_zlib_into
+src/lib.rs:351:9: replace alloc::load_record -> Result<Transformed, super::NotTranslated> with Ok(Default::default())
+src/lib.rs:351:16: replace < with == in alloc::load_record
+src/lib.rs:351:16: replace < with > in alloc::load_record
+src/lib.rs:351:16: replace < with <= in alloc::load_record
+src/lib.rs:359:24: replace == with != in alloc::load_record
+src/lib.rs:393:31: replace + with - in alloc::load_record
+src/lib.rs:393:31: replace + with * in alloc::load_record
+src/lib.rs:394:25: replace > with == in alloc::load_record
+src/lib.rs:394:25: replace > with < in alloc::load_record
+src/lib.rs:394:25: replace > with >= in alloc::load_record
+src/lib.rs:401:26: replace + with - in alloc::load_record
+src/lib.rs:401:26: replace + with * in alloc::load_record
+src/lib.rs:406:31: replace + with - in alloc::load_record
+src/lib.rs:406:31: replace + with * in alloc::load_record
+src/lib.rs:407:25: replace > with == in alloc::load_record
+src/lib.rs:407:25: replace > with < in alloc::load_record
+src/lib.rs:407:25: replace > with >= in alloc::load_record
+src/lib.rs:413:26: replace + with - in alloc::load_record
+src/lib.rs:413:26: replace + with * in alloc::load_record
+src/lib.rs:435:9: replace alloc::load_from_memory_wire -> Result<Transformed, super::NotTranslated> with Ok(Default::default())
+src/lib.rs:435:23: replace < with == in alloc::load_from_memory_wire
+src/lib.rs:435:23: replace < with > in alloc::load_from_memory_wire
+src/lib.rs:435:23: replace < with <= in alloc::load_from_memory_wire
+src/lib.rs:440:38: replace != with == in alloc::load_from_memory_wire
+src/lib.rs:441:36: replace != with == in alloc::load_from_memory_wire
+src/lib.rs:442:44: replace != with == in alloc::load_from_memory_wire
+src/lib.rs:477:13: replace alloc::<impl super::Source for RecordingSource<'a>>::read -> usize with 0
+src/lib.rs:477:13: replace alloc::<impl super::Source for RecordingSource<'a>>::read -> usize with 1
+src/lib.rs:482:13: replace alloc::<impl super::Source for RecordingSource<'a>>::skip with ()
+src/lib.rs:486:13: replace alloc::<impl super::Source for RecordingSource<'a>>::eof -> bool with true
+src/lib.rs:486:13: replace alloc::<impl super::Source for RecordingSource<'a>>::eof -> bool with false
+src/lib.rs:520:13: replace alloc::ReplaySource<'a>::fully_replayed -> bool with true
+src/lib.rs:520:13: replace alloc::ReplaySource<'a>::fully_replayed -> bool with false
+src/lib.rs:520:22: replace == with != in alloc::ReplaySource<'a>::fully_replayed
+src/lib.rs:525:13: replace alloc::<impl super::Source for ReplaySource<'a>>::read -> usize with 0
+src/lib.rs:525:13: replace alloc::<impl super::Source for ReplaySource<'a>>::read -> usize with 1
+src/lib.rs:525:25: replace < with == in alloc::<impl super::Source for ReplaySource<'a>>::read
+src/lib.rs:525:25: replace < with > in alloc::<impl super::Source for ReplaySource<'a>>::read
+src/lib.rs:525:25: replace < with <= in alloc::<impl super::Source for ReplaySource<'a>>::read
+src/lib.rs:527:26: replace += with -= in alloc::<impl super::Source for ReplaySource<'a>>::read
+src/lib.rs:527:26: replace += with *= in alloc::<impl super::Source for ReplaySource<'a>>::read
+src/lib.rs:529:21: delete match arm RecordedCall::Read{requested, bytes} in alloc::<impl super::Source for ReplaySource<'a>>::read
+src/lib.rs:530:52: replace && with || in alloc::<impl super::Source for ReplaySource<'a>>::read
+src/lib.rs:530:39: replace != with == in alloc::<impl super::Source for ReplaySource<'a>>::read
+src/lib.rs:548:13: replace alloc::<impl super::Source for ReplaySource<'a>>::skip with ()
+src/lib.rs:548:25: replace < with == in alloc::<impl super::Source for ReplaySource<'a>>::skip
+src/lib.rs:548:25: replace < with > in alloc::<impl super::Source for ReplaySource<'a>>::skip
+src/lib.rs:548:25: replace < with <= in alloc::<impl super::Source for ReplaySource<'a>>::skip
+src/lib.rs:550:26: replace += with -= in alloc::<impl super::Source for ReplaySource<'a>>::skip
+src/lib.rs:550:26: replace += with *= in alloc::<impl super::Source for ReplaySource<'a>>::skip
+src/lib.rs:552:21: delete match arm RecordedCall::Skip{n:rn} in alloc::<impl super::Source for ReplaySource<'a>>::skip
+src/lib.rs:553:37: replace && with || in alloc::<impl super::Source for ReplaySource<'a>>::skip
+src/lib.rs:553:32: replace != with == in alloc::<impl super::Source for ReplaySource<'a>>::skip
+src/lib.rs:568:13: replace alloc::<impl super::Source for ReplaySource<'a>>::eof -> bool with true
+src/lib.rs:568:13: replace alloc::<impl super::Source for ReplaySource<'a>>::eof -> bool with false
+src/lib.rs:568:25: replace < with == in alloc::<impl super::Source for ReplaySource<'a>>::eof
+src/lib.rs:568:25: replace < with > in alloc::<impl super::Source for ReplaySource<'a>>::eof
+src/lib.rs:568:25: replace < with <= in alloc::<impl super::Source for ReplaySource<'a>>::eof
+src/lib.rs:570:26: replace += with -= in alloc::<impl super::Source for ReplaySource<'a>>::eof
+src/lib.rs:570:26: replace += with *= in alloc::<impl super::Source for ReplaySource<'a>>::eof
+src/lib.rs:572:21: delete match arm RecordedCall::Eof{answer} in alloc::<impl super::Source for ReplaySource<'a>>::eof
+src/lib.rs:590:9: replace alloc::check_invariant_i -> Option<usize> with None
+src/lib.rs:590:9: replace alloc::check_invariant_i -> Option<usize> with Some(0)
+src/lib.rs:590:9: replace alloc::check_invariant_i -> Option<usize> with Some(1)
+src/lib.rs:593:17: delete match arm RecordedCall::Skip{..} in alloc::check_invariant_i
+src/lib.rs:592:57: replace match guard *requested == 128 with true in alloc::check_invariant_i
+src/lib.rs:592:57: replace match guard *requested == 128 with false in alloc::check_invariant_i
+src/lib.rs:592:68: replace == with != in alloc::check_invariant_i
+src/lib.rs:613:13: replace alloc::FlagState::apply with ()
+src/lib.rs:613:21: replace == with != in alloc::FlagState::apply
+src/lib.rs:621:13: replace alloc::FlagState::merged -> bool with true
+src/lib.rs:621:13: replace alloc::FlagState::merged -> bool with false
+src/lib.rs:636:9: replace alloc::flagged_load_from_memory_wire -> Result<Transformed, super::NotTranslated> with Ok(Default::default())
+src/lib.rs:645:22: replace > with == in alloc::flagged_load_from_memory_wire
+src/lib.rs:645:22: replace > with < in alloc::flagged_load_from_memory_wire
+src/lib.rs:645:22: replace > with >= in alloc::flagged_load_from_memory_wire
+src/lib.rs:645:18: replace + with - in alloc::flagged_load_from_memory_wire
+src/lib.rs:645:18: replace + with * in alloc::flagged_load_from_memory_wire
+src/lib.rs:648:56: replace + with - in alloc::flagged_load_from_memory_wire
+src/lib.rs:648:56: replace + with * in alloc::flagged_load_from_memory_wire
+src/lib.rs:648:74: replace != with == in alloc::flagged_load_from_memory_wire
+src/lib.rs:648:69: replace + with - in alloc::flagged_load_from_memory_wire
+src/lib.rs:648:69: replace + with * in alloc::flagged_load_from_memory_wire
+src/lib.rs:650:17: delete match arm 0 in alloc::flagged_load_from_memory_wire
+src/lib.rs:651:17: delete match arm 1 in alloc::flagged_load_from_memory_wire
+src/lib.rs:652:17: delete match arm 2 in alloc::flagged_load_from_memory_wire
+src/lib.rs:655:15: replace += with -= in alloc::flagged_load_from_memory_wire
+src/lib.rs:655:15: replace += with *= in alloc::flagged_load_from_memory_wire
+src/lib.rs:657:18: replace > with == in alloc::flagged_load_from_memory_wire
+src/lib.rs:657:18: replace > with < in alloc::flagged_load_from_memory_wire
+src/lib.rs:657:18: replace > with >= in alloc::flagged_load_from_memory_wire
+src/lib.rs:657:14: replace + with - in alloc::flagged_load_from_memory_wire
+src/lib.rs:657:14: replace + with * in alloc::flagged_load_from_memory_wire
+src/lib.rs:660:68: replace + with - in alloc::flagged_load_from_memory_wire
+src/lib.rs:660:68: replace + with * in alloc::flagged_load_from_memory_wire
+src/lib.rs:660:81: replace + with - in alloc::flagged_load_from_memory_wire
+src/lib.rs:660:81: replace + with * in alloc::flagged_load_from_memory_wire
+src/lib.rs:660:94: replace + with - in alloc::flagged_load_from_memory_wire
+src/lib.rs:660:94: replace + with * in alloc::flagged_load_from_memory_wire
+src/lib.rs:661:11: replace += with -= in alloc::flagged_load_from_memory_wire
+src/lib.rs:661:11: replace += with *= in alloc::flagged_load_from_memory_wire
+src/lib.rs:677:9: replace alloc::load_16_from_memory_wire -> Result<Transformed, super::NotTranslated> with Ok(Default::default())
+src/lib.rs:677:23: replace < with == in alloc::load_16_from_memory_wire
+src/lib.rs:677:23: replace < with > in alloc::load_16_from_memory_wire
+src/lib.rs:677:23: replace < with <= in alloc::load_16_from_memory_wire
+src/lib.rs:682:38: replace != with == in alloc::load_16_from_memory_wire
+src/lib.rs:683:36: replace != with == in alloc::load_16_from_memory_wire
+src/lib.rs:684:44: replace != with == in alloc::load_16_from_memory_wire
+src/lib.rs:693:9: replace alloc::load16_record -> Result<Transformed, super::NotTranslated> with Ok(Default::default())
+src/lib.rs:693:16: replace < with == in alloc::load16_record
+src/lib.rs:693:16: replace < with > in alloc::load16_record
+src/lib.rs:693:16: replace < with <= in alloc::load16_record
+src/lib.rs:701:24: replace == with != in alloc::load16_record
+src/lib.rs:735:31: replace + with - in alloc::load16_record
+src/lib.rs:735:31: replace + with * in alloc::load16_record
+src/lib.rs:736:25: replace > with == in alloc::load16_record
+src/lib.rs:736:25: replace > with < in alloc::load16_record
+src/lib.rs:736:25: replace > with >= in alloc::load16_record
+src/lib.rs:743:26: replace + with - in alloc::load16_record
+src/lib.rs:743:26: replace + with * in alloc::load16_record
+src/lib.rs:748:31: replace + with - in alloc::load16_record
+src/lib.rs:748:31: replace + with * in alloc::load16_record
+src/lib.rs:748:42: replace * with + in alloc::load16_record
+src/lib.rs:748:42: replace * with / in alloc::load16_record
+src/lib.rs:749:25: replace > with == in alloc::load16_record
+src/lib.rs:749:25: replace > with < in alloc::load16_record
+src/lib.rs:749:25: replace > with >= in alloc::load16_record
+src/lib.rs:757:26: replace + with - in alloc::load16_record
+src/lib.rs:757:26: replace + with * in alloc::load16_record
+src/lib.rs:757:30: replace * with + in alloc::load16_record
+src/lib.rs:757:30: replace * with / in alloc::load16_record
+src/lib.rs:758:34: replace + with - in alloc::load16_record
+src/lib.rs:758:34: replace + with * in alloc::load16_record
+src/lib.rs:758:26: replace + with - in alloc::load16_record
+src/lib.rs:758:26: replace + with * in alloc::load16_record
+src/lib.rs:758:30: replace * with + in alloc::load16_record
+src/lib.rs:758:30: replace * with / in alloc::load16_record
+src/lib.rs:779:9: replace alloc::info_wire -> Result<Transformed, super::NotTranslated> with Ok(Default::default())
+src/lib.rs:787:9: replace alloc::info_record -> Result<Transformed, super::NotTranslated> with Ok(Default::default())
+src/lib.rs:787:16: replace < with == in alloc::info_record
+src/lib.rs:787:16: replace < with > in alloc::info_record
+src/lib.rs:787:16: replace < with <= in alloc::info_record
+src/lib.rs:795:24: replace == with != in alloc::info_record
+src/lib.rs:829:31: replace + with - in alloc::info_record
+src/lib.rs:829:31: replace + with * in alloc::info_record
+src/lib.rs:830:25: replace > with == in alloc::info_record
+src/lib.rs:830:25: replace > with < in alloc::info_record
+src/lib.rs:830:25: replace > with >= in alloc::info_record
+src/lib.rs:837:26: replace + with - in alloc::info_record
+src/lib.rs:837:26: replace + with * in alloc::info_record
+src/lib.rs:859:9: replace alloc::is_16_bit_wire -> Result<Transformed, super::NotTranslated> with Ok(Default::default())
+src/lib.rs:865:9: replace alloc::is16_record -> Result<Transformed, super::NotTranslated> with Ok(Default::default())
+src/lib.rs:865:16: replace < with == in alloc::is16_record
+src/lib.rs:865:16: replace < with > in alloc::is16_record
+src/lib.rs:865:16: replace < with <= in alloc::is16_record
+src/lib.rs:870:24: replace == with != in alloc::is16_record
+src/lib.rs:898:31: replace + with - in alloc::is16_record
+src/lib.rs:898:31: replace + with * in alloc::is16_record
+src/lib.rs:899:25: replace > with == in alloc::is16_record
+src/lib.rs:899:25: replace > with < in alloc::is16_record
+src/lib.rs:899:25: replace > with >= in alloc::is16_record
+src/lib.rs:906:26: replace + with - in alloc::is16_record
+src/lib.rs:906:26: replace + with * in alloc::is16_record
+src/lib.rs:910:24: replace < with == in alloc::is16_record
+src/lib.rs:910:24: replace < with > in alloc::is16_record
+src/lib.rs:910:24: replace < with <= in alloc::is16_record
+src/lib.rs:929:9: replace alloc::load_from_callbacks_wire -> Result<Transformed, super::NotTranslated> with Ok(Default::default())
+src/lib.rs:929:23: replace < with == in alloc::load_from_callbacks_wire
+src/lib.rs:929:23: replace < with > in alloc::load_from_callbacks_wire
+src/lib.rs:929:23: replace < with <= in alloc::load_from_callbacks_wire
+src/lib.rs:933:27: replace + with - in alloc::load_from_callbacks_wire
+src/lib.rs:933:27: replace + with * in alloc::load_from_callbacks_wire
+src/lib.rs:933:41: replace * with + in alloc::load_from_callbacks_wire
+src/lib.rs:933:41: replace * with / in alloc::load_from_callbacks_wire
+src/lib.rs:934:23: replace < with == in alloc::load_from_callbacks_wire
+src/lib.rs:934:23: replace < with > in alloc::load_from_callbacks_wire
+src/lib.rs:934:23: replace < with <= in alloc::load_from_callbacks_wire
+src/lib.rs:934:35: replace + with - in alloc::load_from_callbacks_wire
+src/lib.rs:934:35: replace + with * in alloc::load_from_callbacks_wire
+src/lib.rs:938:68: replace + with - in alloc::load_from_callbacks_wire
+src/lib.rs:938:68: replace + with * in alloc::load_from_callbacks_wire
+src/lib.rs:938:81: replace + with - in alloc::load_from_callbacks_wire
+src/lib.rs:938:81: replace + with * in alloc::load_from_callbacks_wire
+src/lib.rs:938:94: replace + with - in alloc::load_from_callbacks_wire
+src/lib.rs:938:94: replace + with * in alloc::load_from_callbacks_wire
+src/lib.rs:940:42: replace != with == in alloc::load_from_callbacks_wire
+src/lib.rs:940:37: replace + with - in alloc::load_from_callbacks_wire
+src/lib.rs:940:37: replace + with * in alloc::load_from_callbacks_wire
+src/lib.rs:941:40: replace != with == in alloc::load_from_callbacks_wire
+src/lib.rs:941:35: replace + with - in alloc::load_from_callbacks_wire
+src/lib.rs:941:35: replace + with * in alloc::load_from_callbacks_wire
+src/lib.rs:942:48: replace != with == in alloc::load_from_callbacks_wire
+src/lib.rs:942:43: replace + with - in alloc::load_from_callbacks_wire
+src/lib.rs:942:43: replace + with * in alloc::load_from_callbacks_wire
+src/lib.rs:944:31: replace + with - in alloc::load_from_callbacks_wire
+src/lib.rs:944:31: replace + with * in alloc::load_from_callbacks_wire
+src/lib.rs:954:9: replace alloc::load_16_from_callbacks_wire -> Result<Transformed, super::NotTranslated> with Ok(Default::default())
+src/lib.rs:954:23: replace < with == in alloc::load_16_from_callbacks_wire
+src/lib.rs:954:23: replace < with > in alloc::load_16_from_callbacks_wire
+src/lib.rs:954:23: replace < with <= in alloc::load_16_from_callbacks_wire
+src/lib.rs:958:27: replace + with - in alloc::load_16_from_callbacks_wire
+src/lib.rs:958:27: replace + with * in alloc::load_16_from_callbacks_wire
+src/lib.rs:958:41: replace * with + in alloc::load_16_from_callbacks_wire
+src/lib.rs:958:41: replace * with / in alloc::load_16_from_callbacks_wire
+src/lib.rs:959:23: replace < with == in alloc::load_16_from_callbacks_wire
+src/lib.rs:959:23: replace < with > in alloc::load_16_from_callbacks_wire
+src/lib.rs:959:23: replace < with <= in alloc::load_16_from_callbacks_wire
+src/lib.rs:959:35: replace + with - in alloc::load_16_from_callbacks_wire
+src/lib.rs:959:35: replace + with * in alloc::load_16_from_callbacks_wire
+src/lib.rs:963:68: replace + with - in alloc::load_16_from_callbacks_wire
+src/lib.rs:963:68: replace + with * in alloc::load_16_from_callbacks_wire
+src/lib.rs:963:81: replace + with - in alloc::load_16_from_callbacks_wire
+src/lib.rs:963:81: replace + with * in alloc::load_16_from_callbacks_wire
+src/lib.rs:963:94: replace + with - in alloc::load_16_from_callbacks_wire
+src/lib.rs:963:94: replace + with * in alloc::load_16_from_callbacks_wire
+src/lib.rs:965:42: replace != with == in alloc::load_16_from_callbacks_wire
+src/lib.rs:965:37: replace + with - in alloc::load_16_from_callbacks_wire
+src/lib.rs:965:37: replace + with * in alloc::load_16_from_callbacks_wire
+src/lib.rs:966:40: replace != with == in alloc::load_16_from_callbacks_wire
+src/lib.rs:966:35: replace + with - in alloc::load_16_from_callbacks_wire
+src/lib.rs:966:35: replace + with * in alloc::load_16_from_callbacks_wire
+src/lib.rs:967:48: replace != with == in alloc::load_16_from_callbacks_wire
+src/lib.rs:967:43: replace + with - in alloc::load_16_from_callbacks_wire
+src/lib.rs:967:43: replace + with * in alloc::load_16_from_callbacks_wire
+src/lib.rs:969:31: replace + with - in alloc::load_16_from_callbacks_wire
+src/lib.rs:969:31: replace + with * in alloc::load_16_from_callbacks_wire
+src/lib.rs:978:9: replace alloc::info_from_callbacks_wire -> Result<Transformed, super::NotTranslated> with Ok(Default::default())
+src/lib.rs:978:23: replace < with == in alloc::info_from_callbacks_wire
+src/lib.rs:978:23: replace < with > in alloc::info_from_callbacks_wire
+src/lib.rs:978:23: replace < with <= in alloc::info_from_callbacks_wire
+src/lib.rs:982:27: replace + with - in alloc::info_from_callbacks_wire
+src/lib.rs:982:27: replace + with * in alloc::info_from_callbacks_wire
+src/lib.rs:982:41: replace * with + in alloc::info_from_callbacks_wire
+src/lib.rs:982:41: replace * with / in alloc::info_from_callbacks_wire
+src/lib.rs:983:23: replace < with == in alloc::info_from_callbacks_wire
+src/lib.rs:983:23: replace < with > in alloc::info_from_callbacks_wire
+src/lib.rs:983:23: replace < with <= in alloc::info_from_callbacks_wire
+src/lib.rs:995:9: replace alloc::is_16_bit_from_callbacks_wire -> Result<Transformed, super::NotTranslated> with Ok(Default::default())
+src/lib.rs:995:23: replace < with == in alloc::is_16_bit_from_callbacks_wire
+src/lib.rs:995:23: replace < with > in alloc::is_16_bit_from_callbacks_wire
+src/lib.rs:995:23: replace < with <= in alloc::is_16_bit_from_callbacks_wire
+src/lib.rs:999:27: replace + with - in alloc::is_16_bit_from_callbacks_wire
+src/lib.rs:999:27: replace + with * in alloc::is_16_bit_from_callbacks_wire
+src/lib.rs:999:41: replace * with + in alloc::is_16_bit_from_callbacks_wire
+src/lib.rs:999:41: replace * with / in alloc::is_16_bit_from_callbacks_wire
+src/lib.rs:1000:23: replace < with == in alloc::is_16_bit_from_callbacks_wire
+src/lib.rs:1000:23: replace < with > in alloc::is_16_bit_from_callbacks_wire
+src/lib.rs:1000:23: replace < with <= in alloc::is_16_bit_from_callbacks_wire
+src/lib.rs:1017:9: replace alloc::load_from_file_wire -> Result<Transformed, super::NotTranslated> with Ok(Default::default())
+src/lib.rs:1017:27: replace || with && in alloc::load_from_file_wire
+src/lib.rs:1017:23: replace < with == in alloc::load_from_file_wire
+src/lib.rs:1017:23: replace < with > in alloc::load_from_file_wire
+src/lib.rs:1017:23: replace < with <= in alloc::load_from_file_wire
+src/lib.rs:1017:34: replace < with == in alloc::load_from_file_wire
+src/lib.rs:1017:34: replace < with > in alloc::load_from_file_wire
+src/lib.rs:1017:34: replace < with <= in alloc::load_from_file_wire
+src/lib.rs:1022:38: replace != with == in alloc::load_from_file_wire
+src/lib.rs:1023:36: replace != with == in alloc::load_from_file_wire
+src/lib.rs:1024:44: replace != with == in alloc::load_from_file_wire
+src/lib.rs:1034:28: replace == with != in alloc::load_from_file_wire
+src/lib.rs:1050:44: replace - with + in alloc::load_from_file_wire
+src/lib.rs:1050:44: replace - with / in alloc::load_from_file_wire
+src/lib.rs:1082:31: replace + with - in alloc::load_from_file_wire
+src/lib.rs:1082:31: replace + with * in alloc::load_from_file_wire
+src/lib.rs:1083:25: replace > with == in alloc::load_from_file_wire
+src/lib.rs:1083:25: replace > with < in alloc::load_from_file_wire
+src/lib.rs:1083:25: replace > with >= in alloc::load_from_file_wire
+src/lib.rs:1090:26: replace + with - in alloc::load_from_file_wire
+src/lib.rs:1090:26: replace + with * in alloc::load_from_file_wire
+src/lib.rs:1095:31: replace + with - in alloc::load_from_file_wire
+src/lib.rs:1095:31: replace + with * in alloc::load_from_file_wire
+src/lib.rs:1096:25: replace > with == in alloc::load_from_file_wire
+src/lib.rs:1096:25: replace > with < in alloc::load_from_file_wire
+src/lib.rs:1096:25: replace > with >= in alloc::load_from_file_wire
+src/lib.rs:1102:26: replace + with - in alloc::load_from_file_wire
+src/lib.rs:1102:26: replace + with * in alloc::load_from_file_wire
+src/lib.rs:1112:9: replace alloc::load_16_from_file_wire -> Result<Transformed, super::NotTranslated> with Ok(Default::default())
+src/lib.rs:1112:27: replace || with && in alloc::load_16_from_file_wire
+src/lib.rs:1112:23: replace < with == in alloc::load_16_from_file_wire
+src/lib.rs:1112:23: replace < with > in alloc::load_16_from_file_wire
+src/lib.rs:1112:23: replace < with <= in alloc::load_16_from_file_wire
+src/lib.rs:1112:34: replace < with == in alloc::load_16_from_file_wire
+src/lib.rs:1112:34: replace < with > in alloc::load_16_from_file_wire
+src/lib.rs:1112:34: replace < with <= in alloc::load_16_from_file_wire
+src/lib.rs:1117:38: replace != with == in alloc::load_16_from_file_wire
+src/lib.rs:1118:36: replace != with == in alloc::load_16_from_file_wire
+src/lib.rs:1119:44: replace != with == in alloc::load_16_from_file_wire
+src/lib.rs:1129:28: replace == with != in alloc::load_16_from_file_wire
+src/lib.rs:1135:44: replace - with + in alloc::load_16_from_file_wire
+src/lib.rs:1135:44: replace - with / in alloc::load_16_from_file_wire
+src/lib.rs:1167:31: replace + with - in alloc::load_16_from_file_wire
+src/lib.rs:1167:31: replace + with * in alloc::load_16_from_file_wire
+src/lib.rs:1168:25: replace > with == in alloc::load_16_from_file_wire
+src/lib.rs:1168:25: replace > with < in alloc::load_16_from_file_wire
+src/lib.rs:1168:25: replace > with >= in alloc::load_16_from_file_wire
+src/lib.rs:1175:26: replace + with - in alloc::load_16_from_file_wire
+src/lib.rs:1175:26: replace + with * in alloc::load_16_from_file_wire
+src/lib.rs:1180:31: replace + with - in alloc::load_16_from_file_wire
+src/lib.rs:1180:31: replace + with * in alloc::load_16_from_file_wire
+src/lib.rs:1180:42: replace * with + in alloc::load_16_from_file_wire
+src/lib.rs:1180:42: replace * with / in alloc::load_16_from_file_wire
+src/lib.rs:1181:25: replace > with == in alloc::load_16_from_file_wire
+src/lib.rs:1181:25: replace > with < in alloc::load_16_from_file_wire
+src/lib.rs:1181:25: replace > with >= in alloc::load_16_from_file_wire
+src/lib.rs:1189:26: replace + with - in alloc::load_16_from_file_wire
+src/lib.rs:1189:26: replace + with * in alloc::load_16_from_file_wire
+src/lib.rs:1189:30: replace * with + in alloc::load_16_from_file_wire
+src/lib.rs:1189:30: replace * with / in alloc::load_16_from_file_wire
+src/lib.rs:1190:34: replace + with - in alloc::load_16_from_file_wire
+src/lib.rs:1190:34: replace + with * in alloc::load_16_from_file_wire
+src/lib.rs:1190:26: replace + with - in alloc::load_16_from_file_wire
+src/lib.rs:1190:26: replace + with * in alloc::load_16_from_file_wire
+src/lib.rs:1190:30: replace * with + in alloc::load_16_from_file_wire
+src/lib.rs:1190:30: replace * with / in alloc::load_16_from_file_wire
+src/lib.rs:1204:9: replace alloc::info_from_file_wire -> Result<Transformed, super::NotTranslated> with Ok(Default::default())
+src/lib.rs:1204:16: replace < with == in alloc::info_from_file_wire
+src/lib.rs:1204:16: replace < with > in alloc::info_from_file_wire
+src/lib.rs:1204:16: replace < with <= in alloc::info_from_file_wire
+src/lib.rs:1209:46: replace - with + in alloc::info_from_file_wire
+src/lib.rs:1209:46: replace - with / in alloc::info_from_file_wire
+src/lib.rs:1217:9: replace alloc::is_16_bit_from_file_wire -> Result<Transformed, super::NotTranslated> with Ok(Default::default())
+src/lib.rs:1217:16: replace < with == in alloc::is_16_bit_from_file_wire
+src/lib.rs:1217:16: replace < with > in alloc::is_16_bit_from_file_wire
+src/lib.rs:1217:16: replace < with <= in alloc::is_16_bit_from_file_wire
+src/lib.rs:1222:46: replace - with + in alloc::is_16_bit_from_file_wire
+src/lib.rs:1222:46: replace - with / in alloc::is_16_bit_from_file_wire
+src/lib.rs:1231:9: replace alloc::insert_offset -> Transformed with Default::default()
+src/lib.rs:1231:18: replace < with == in alloc::insert_offset
+src/lib.rs:1231:18: replace < with > in alloc::insert_offset
+src/lib.rs:1231:18: replace < with <= in alloc::insert_offset
+src/lib.rs:1234:33: replace + with - in alloc::insert_offset
+src/lib.rs:1234:33: replace + with * in alloc::insert_offset
+src/lib.rs:1242:22: replace + with - in alloc::insert_offset
+src/lib.rs:1242:22: replace + with * in alloc::insert_offset
+src/lib.rs:1243:18: replace + with - in alloc::insert_offset
+src/lib.rs:1243:18: replace + with * in alloc::insert_offset
+src/lib.rs:1245:34: replace + with - in alloc::insert_offset
+src/lib.rs:1245:34: replace + with * in alloc::insert_offset

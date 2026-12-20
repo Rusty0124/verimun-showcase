@@ -1,0 +1,36 @@
+STEPS
+  step make_inputs: as expected (exit 0, expected 0)
+  step honest: as expected (exit 0, expected 0)
+  step plant_a: as expected (exit 1, expected 1)
+  step plant_b: as expected (exit 1, expected 1)
+  step plant_c: as expected (exit 1, expected 1)
+  step blind: as expected (exit 1, expected 1)
+  step static: as expected (exit 0, expected 0)
+  step test_stb_shim: as expected (exit 0, expected 0)
+  step test_stb_shim_unit: as expected (exit 0, expected 0)
+  step test_stb_floors: as expected (exit 0, expected 0)
+  step test_stb_stub_control: as expected (exit 0, expected 0)
+  step interop: as expected (exit 0, expected 0)
+  step fuzz: as expected (exit 0, expected 0)
+  step sd: as expected (exit 0, expected 0)
+CONTROLS
+  control T-S2 (a) known plant: FAIL with a first divergence: PASSED: RESULT: FAIL — first divergence in step 3 stbi_zlib_decode_buffer: obs.h on input seed 6210632246199808231 case 711 (the script: /home/l/overnight-rust-2-clone/build/stb_ror2_2026-12-19/plant_a/work/s
+  control T-S2 (b) known plant: FAIL with a first divergence: PASSED: RESULT: FAIL — first divergence in step 1 stbi_load_from_file: obs.h on input seed 6210632246199808231 case 3 (the script: /home/l/overnight-rust-2-clone/build/stb_ror2_2026-12-19/plant_b/work/seed_62
+  control T-S2 (c) known plant: FAIL as a port crash: PASSED: RESULT: FAIL — first divergence in step 1: the port crashed before it (stbi_load_from_file) on input seed 6210632246199808231 case 88 (the script: /home/l/overnight-rust-2-clone/build/stb_ror2_2026-12
+  control test_stb_shim: PASSED: Ran 12 tests in 0.238s; OK; exit 0
+  control test_stb_shim_unit: PASSED: Ran 10 tests in 15.126s; OK; exit 0
+  control test_stb_floors: PASSED: Ran 20 tests in 0.175s; OK; exit 0
+  control test_stb_stub_control: PASSED: Ran 3 tests in 5.342s; OK; exit 0
+CRITERIA
+  STB.1 the check, run of record: PASSED: RESULT: PASS — the port matched your C (/home/l/overnight-rust-2-clone/build/stb_ror2_2026-12-19/inputs/c/stb-2c980bb, sha256 594c2fe35d49488b4382dbfaec8f98366defca819d916ac95becf3e75f4200b3); 49309 c
+  STB.2 coverage (S-C, the list): PASSED: Rust core coverage (S-C, the real core behind the shim): 1662/1826 regions outside the given region; 1171 region(s) inside it excluded by its markers (sha256 3d593c1ed78944c4d5bfe9cf2ec0ec92534a757042
+  STB.3 ASan/UBSan pass (S-B): PASSED: sanitizer pass (ASan and UBSan, both sides, seed 6210632246199808231; per-case timeouts 10x the plain seed's; the port's Rust core linked uninstrumented, its C half instrumented): OUT_OF_DOMAIN 93, SA
+  STB.4 the blind plant: PASSED: applied; RESULT: FAIL — first divergence in step 1 stbi_zlib_decode_buffer: obs.h on input seed 6210632246199808231 case 43 (the script: /home/l/overnight-rust-2-clone/b
+  STB.5 safe Rust: PASSED: STB.5 STATIC: PASS — the core forbids unsafe code, has no dependency, build script, include! or #[path]; every unsafe block in the shim has a SAFETY comment; clippy -D warnings is clean on the core an
+  STB.6 interop: PASSED: STB.6 INTEROP: PASS — 264 corpus files, every output byte-identical between the C and the port (interop.c built twice with /usr/bin/clang-23 (clang version 23.1.5))
+  STB.7 fuzzing: PASSED: S-E JUDGEMENT: png: PASS — 4 input(s); OUT_OF_DOMAIN 1, SAME 3; shim FAIL events 0
+  STB.8 mutation sample: recorded, not graded: 100 of 1318 sampled mutants: survived 11 (11%), caught-mismatch 66 (66%), caught-other 5 (5%), unviable 18 (18%), error 0 (0%), not-graded 0 (0%), not run (budget) 0 (0%)
+  STB.9 (the reviewer's text): copied: STB9_STB10.md, sha256 612ea678e401b12d09592a610e596ae606de8e52a3818c667ad76e189552276f (matches the committed sha256); the reviewer's text, not read here
+  STB.10 (the reviewer's text): copied: STB9_STB10.md, sha256 612ea678e401b12d09592a610e596ae606de8e52a3818c667ad76e189552276f (matches the committed sha256); the reviewer's text, not read here
+  STB.11 the RESULT line's elements: PASSED: all present
+VERDICT: PASSED — every control as specified, every graded criterion (STB.1-7, STB.11) passed; STB.8 recorded; STB.9 and STB.10 are the reviewer's

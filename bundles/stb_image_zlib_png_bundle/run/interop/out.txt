@@ -1,0 +1,2 @@
+interop built with /usr/bin/clang-23 (clang version 23.1.5): the C /home/l/overnight-rust-2-clone/build/stb_ror2_2026-12-19/interop/work/interop_c, the port /home/l/overnight-rust-2-clone/build/stb_ror2_2026-12-19/interop/work/interop_port
+STB.6 INTEROP: PASS — 264 corpus files, every output byte-identical between the C and the port (interop.c built twice with /usr/bin/clang-23 (clang version 23.1.5))

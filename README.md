@@ -8,7 +8,8 @@ It holds three things:
 - **a stand-in for your C:** cJSON 1.7.19's own source (MIT).
 
 **More bundles are coming.** cJSON is the first. We'll add sample bundles for other C libraries here as the
-checker learns to cover them.
+checker learns to cover them. The second is here: a Rust translation of stb_image's zlib and PNG decoders, as a
+full client bundle (see stb_image bundle below).
 
 ## Rerun it yourself
 
@@ -202,6 +203,26 @@ settings. Every file from the resumed part is marked.
   cJSON.c.
 - cJSON is small, widely used and well known, which makes it a good first library to check.
 
+## stb_image bundle (zlib + PNG)
+
+bundles/stb_image_zlib_png_bundle/ is a client bundle exactly as we delivered it: a Rust translation of the zlib and
+PNG decoders of stb_image.h (upstream commit 2c980bb), behind a C ABI shim, and the record of the run of the check
+that compares it with the C. Its README.txt says what it is, what the run covered and what it does not cover; start
+there.
+
+- **Its fingerprint** (the sha256 of its MANIFEST.sha256) is
+  `9380a46e70f7434b22e8072580f2563b9818a84d837566cb11a39f31c7a85a4d`. Check it from somewhere other than
+  this repository if you can, such as the release notes or a message from us.
+- **To check it:** the four steps in its README.txt, then `sh verify_bundle.sh --expect <fingerprint>` in its
+  directory. That rechecks the pins between its files. It never builds or runs bundle code.
+- **What you can't rerun from here:** the stb_image check itself (its harness and toolchain) is not shipped, so the
+  bundle shows what the run recorded, not a run you repeat. verimun-check in this repository covers cJSON, not
+  stb_image.
+- It is not upstream's work and not endorsed by upstream. stb_image's repository asks for no AI-made contributions;
+  this is not a contribution, and it is not to be sent upstream.
+- The files inside the bundle are unchanged, so its fingerprint still holds. Its README.txt says it states no
+  licence; this repository gives it one (see Licences).
+
 ## What is in here
 
 - **verimun-check/:** the checker, its tests, its comparison rule and the JSONTestSuite corpus, with that corpus's
@@ -244,3 +265,6 @@ This repository: Apache License 2.0 (LICENSE), except the parts below, which kee
 - cJSON: MIT (sample/your-c/LICENSE).
 - JSONTestSuite corpus: its own licence (verimun-check/corpora/jsontestsuite/LICENSE).
 - The sample core: MIT (sample/cjson-core/LICENSE). It is a translation of cJSON, so it keeps cJSON's copyright notice.
+- The stb_image bundle: its C (c/) is stb_image's own, under its MIT or Unlicense choice (c/LICENSE). Its Rust,
+  rust/port/core and rust/shim: MIT (bundles/stb_image_zlib_png_LICENSE). It is a translation of stb_image, so it
+  keeps stb_image's copyright notice.

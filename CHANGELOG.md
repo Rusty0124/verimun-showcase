@@ -5,6 +5,8 @@ given FAIL.
 
 ## Unreleased
 
+- **New (2026-12-20):** bundles/stb_image_zlib_png_bundle/, the stb_image zlib + PNG client bundle as delivered
+  (fingerprint 9380a46e…), with its Rust under MIT (bundles/stb_image_zlib_png_LICENSE). README has a section on it.
 - **Fix (outside review M1):** every box verimun-check starts drops all capabilities and runs under fixed limits:
   processes, file size, CPU time and memory (memory is left off only for the ASan build). The limits are set and read
   back in a probe box before any port code runs; if they can't be, the check is NOT RUN, never a PASS. It now needs

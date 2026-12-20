@@ -2,14 +2,14 @@
 
 Check a C-to-Rust translation yourself, on your own machine, without having to trust whoever translated it.
 
-It holds three things:
-- **verimun-check:** a checker you run yourself (Apache-2.0);
-- **a sample translation:** the safe Rust core of one translation of cJSON 1.7.19's parsing and lookup functions;
-- **a stand-in for your C:** cJSON 1.7.19's own source (MIT).
+It holds two translations:
+- **cJSON, to rerun yourself:** verimun-check, a checker you run on your own machine (Apache-2.0); the safe Rust core
+  of one translation of cJSON 1.7.19's parsing and lookup functions; and cJSON 1.7.19's own source as a stand-in for
+  your C (MIT).
+- **stb_image's zlib and PNG decoders, as a client bundle:** the Rust translation behind a C interface, and the record
+  of the run that checked it against stb_image's C (Rust: MIT). See stb_image bundle below.
 
-**More bundles are coming.** cJSON is the first. We'll add sample bundles for other C libraries here as the
-checker learns to cover them. The second is here: a Rust translation of stb_image's zlib and PNG decoders, as a
-full client bundle (see stb_image bundle below).
+**More bundles are coming.** We'll add other C libraries here as we check them.
 
 ## Rerun it yourself
 
@@ -173,6 +173,7 @@ settings. Every file from the resumed part is marked.
 - **Memory errors are checked on the first seed only.** The AddressSanitizer pass runs on the first seed's generated
   cases, with leak checks turned off.
 - **Only cJSON.** verimun-check supports cJSON 1.7.19 only. Another library needs its own driver, generator and rule.
+  The stb_image bundle was checked by a separate stb_image check that is not in this repository.
 - **Not an independent audit.** verimun-check and its own evaluation were made by the same people who make the
   translations. It is open source so that you can read it and judge.
 - **The sample is ours.** A PASS here shows the checker working on an honest port. It says nothing about any other
@@ -205,7 +206,7 @@ settings. Every file from the resumed part is marked.
 
 ## stb_image bundle (zlib + PNG)
 
-bundles/stb_image_zlib_png_bundle/ is a client bundle exactly as we delivered it: a Rust translation of the zlib and
+bundles/stb_image_zlib_png_bundle/ is a client bundle exactly as we built it for the client: a Rust translation of the zlib and
 PNG decoders of stb_image.h (upstream commit 2c980bb), behind a C ABI shim, and the record of the run of the check
 that compares it with the C. Its README.txt says what it is, what the run covered and what it does not cover; start
 there.
@@ -242,6 +243,8 @@ there.
 - **SECURITY.md:** what counts as a break, how to challenge an exemption, and where to report.
 - **CHANGELOG.md:** what changed in each commit, including the fixes for checks that could pass when they should fail.
 - **sample/your-c/:** cJSON 1.7.19's cJSON.c, cJSON.h and LICENSE (MIT).
+- **bundles/stb_image_zlib_png_bundle/:** the stb_image client bundle, unchanged from how we built it (see stb_image
+  bundle above), and **bundles/stb_image_zlib_png_LICENSE**, the MIT licence for its Rust.
 - **sample/cjson-core/:** the translated core alone, rust/core/src/lib.rs, with its LICENSE (MIT). A full bundle, as a buyer would receive
   it, also holds the seller's own verifier, harness, C and records. verimun-check reads none of those apart from the API
   description (see above), so they are not included here.

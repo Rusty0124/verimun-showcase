@@ -1,0 +1,12 @@
+TEST FIXTURE (unit test 2, never a plant): the core's info makes one extra read (4096 bytes) after its header parse.
+--- a/core/src/lib.rs
++++ b/core/src/lib.rs
+@@ -3159,6 +3159,8 @@
+             }
+         }
+         Ok(()) => {
++            let mut extra = [0u8; 4096]; // TEST FIXTURE t2: one extra read past the header parse
++            let _ = ctx.getn(&mut extra);
+             *x = p.img_x as i32;
+             *y = p.img_y as i32;
+             *comp = p.img_n;

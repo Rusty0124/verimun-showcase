@@ -67,9 +67,12 @@ def c_object(work, c_dir, cflags, private, noinline=False, src="cJSON.c", asan=F
     return out
 
 
-def build_worker(work, side, c_dir, objects, canary_hex, build_sha, private, asan=False, extra_flags=(), driver=None):
+def build_worker(work, side, c_dir, objects, canary_hex, build_sha, private, asan=False, extra_flags=(), driver=None,
+                 libs=()):
     """Compile driver.c against the header in c_dir and link it with `objects` (C sources or objects), in the box.
-    Returns the worker's path. The canary and the build's sha256 are compiled in (RD4-2)."""
+    Returns the worker's path. The canary and the build's sha256 are compiled in (RD4-2). libs: link arguments placed
+    after the objects and -lm (the stb shim's staticlib needs its toolchain's native libs there); empty by default,
+    so every other caller's argv is unchanged."""
     work = pathlib.Path(work)
     work.mkdir(parents=True, exist_ok=True)
     out = work / f"worker_{side}{'_asan' if asan else ''}"
@@ -78,7 +81,7 @@ def build_worker(work, side, c_dir, objects, canary_hex, build_sha, private, asa
     if asan:
         flags += ["-DVMC_ASAN", "-fsanitize=address", "-fno-omit-frame-pointer"]      # ASan only: UBSan would flag the C's own UB (rule N1)
     driver = pathlib.Path(driver or DRIVER)
-    argv = [_cc(), *flags, *extra_flags, str(driver), *[str(o) for o in objects], "-lm", "-o", str(out)]
+    argv = [_cc(), *flags, *extra_flags, str(driver), *[str(o) for o in objects], "-lm", *libs, "-o", str(out)]
     res = runner.run(box.command(private, work, argv, {"PATH": PATH, "LANG": "C", "LC_ALL": "C", "TMPDIR": "/tmp"},
                                  writable=[work], readonly=[driver.parent, c_dir, *{pathlib.Path(o).parent for o in objects}]),
                      600, work / f"build_{side}.out", work / f"build_{side}.err")
@@ -444,25 +447,39 @@ def region_keys(unc, src_dir, best, names):
         if l1 == l2:
             return lines[l1 - 1][c1 - 1:c2 - 1]
         return "\n".join([lines[l1 - 1][c1 - 1:]] + lines[l1:l2 - 1] + [lines[l2 - 1][:c2 - 1]])
+    # one pass over every region: (normalized text, function) -> its regions in source order, and each region's
+    # occurrence index there. Linear; the same keys as the earlier pairwise scan (the reviewer's speed fix, 2026-12-17)
+    norm = {}
+    def ntext(k):
+        if k not in norm:
+            norm[k] = " ".join(text(*k).split())
+        return norm[k]
+    occ, seen = {}, {}
+    for k in sorted(best):
+        g = (ntext(k), _core_fn_cached(names[k]))
+        occ[k] = seen.get(g, 0)
+        seen[g] = occ[k] + 1
     keys = []
     for f, l1, c1, l2, c2, fn in unc:
-        t = " ".join(text(f, l1, c1, l2, c2).split())
+        k = (f, l1, c1, l2, c2)
+        t = ntext(k)
         name = _core_fn_cached(fn)
-        same = [k for k in sorted(best) if " ".join(text(*k).split()) == t and _core_fn_cached(names[k]) == name]
-        keys.append((name, t, same.index((f, l1, c1, l2, c2)) if (f, l1, c1, l2, c2) in same else 0))
+        # the region's own place among the regions with its text and function; 0 if it is not one of them (as before)
+        keys.append((name, t, occ[k] if k in best and _core_fn_cached(names[k]) == name else 0))
     return keys
 
 
 COMPARE = HERE / "compare_proc.py"
 
 
-def compare_files(o_path, p_path, okeys, pkeys, expected, trace=None):
+def compare_files(o_path, p_path, okeys, pkeys, expected, trace=None, reduction=None):
     """The comparison in its own process (T-B13). trace: a path for `strace -f` of that process (the test's check that
-    it opens only the two records and Python's own files, and execs nothing). Returns compare()'s shape."""
+    it opens only the two records and Python's own files, and execs nothing). reduction: a name in
+    verimun_check.reduce.REDUCTIONS, applied in that process. Returns compare()'s shape."""
     import subprocess
     import sys
     argv = [sys.executable, "-I", "-B", str(COMPARE), str(o_path), str(p_path), *okeys, *pkeys,
-            str(expected) if expected is not None else "-"]
+            str(expected) if expected is not None else "-"] + ([reduction] if reduction else [])
     if trace:
         argv = ["strace", "-f", "-qq", "-e", "trace=openat,open,execve", "-o", str(trace), *argv]
     r = subprocess.run(argv, capture_output=True, text=True, timeout=7200)

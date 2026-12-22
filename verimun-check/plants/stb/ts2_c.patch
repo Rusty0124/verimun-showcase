@@ -1,0 +1,11 @@
+--- a/core/src/lib.rs	2026-12-17 21:48:01.545786203 -0500
++++ b/core/src/lib.rs	2026-12-17 21:48:01.546537049 -0500
+@@ -2236,7 +2236,7 @@
+         };
+         rpos += 1;
+         if filter > 4 {
+-            return Err(rs("invalid filter"));
++            panic!("PLANTED T-S2 (c)");
+         }
+         if j == 0 {
+             filter = FIRST_ROW_FILTER[filter] as usize;

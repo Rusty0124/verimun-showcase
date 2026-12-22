@@ -25,7 +25,7 @@ LIBS = {
     "toy": {"src": "toy.c", "header": "toy.h", "driver": engine.TOY_DRIVER, "glue": "vmc_toy_glue",
             "all": bundle.TOY_ALL, "data": bundle.TOY_DATA, "gen": gen_toy.generate,
             # HF-H4 Q1: the toy has no corpus, and its observation table has no partial entry (nothing to exempt)
-            # HF-H4 Q6 (#234): --budget-min is a floor for every library
+            # HF-H4 Q6: --budget-min is a floor for every library
             "floors": ("n_min", "unreachable", "c_file_min", "c_unreachable", "budget_min")},
 }
 
@@ -104,6 +104,7 @@ def run(bundle_dir, c_dir, lib="cjson", seeds=None, n_seeds=5, cases=1000, expec
     w = pathlib.Path(work).resolve()
     priv = w / "private"
     priv.mkdir(parents=True, exist_ok=True)
+    cap = box.RECORD_CAP
     try:
         return _run(L, lib, pathlib.Path(bundle_dir).resolve(), c_dir, w, priv, seeds, n_seeds, cases, expect,
                     list(cflags), corpus, n_min, c_file_min, log, unreachable, c_unreachable, budget_min,
@@ -117,6 +118,7 @@ def run(bundle_dir, c_dir, lib="cjson", seeds=None, n_seeds=5, cases=1000, expec
         return _result([f], [], [], c_dir / L["src"], c_sha, 0, list(seeds or []), "not known", "not measured", log, lib, L)
     finally:
         engine.set_deadline(None)      # HF erratum E2.1: the deadline is this check's own
+        box.set_record_cap(cap)      # E1's cap is this check's own too: the module's is given back (the reviewer, 2026-12-17)
         if tmp:
             shutil.rmtree(tmp, ignore_errors=True)
 

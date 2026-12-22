@@ -1,0 +1,47 @@
+/* verimun-check's stb fuzz targets (S-E, DRAFT; texts b r1 §S-E): the C side, the zero build (driver/stb/stb_impl.c)
+ * with every public name renamed oc_* so it links beside the port side (the shim, which exports stbi_*, and its own
+ * vmc_c_* fallback copy). Generated from c_fallback.c's rename list; nothing else. */
+#define stbi_load_from_memory oc_stbi_load_from_memory
+#define stbi_load_from_callbacks oc_stbi_load_from_callbacks
+#define stbi_load oc_stbi_load
+#define stbi_load_from_file oc_stbi_load_from_file
+#define stbi_load_gif_from_memory oc_stbi_load_gif_from_memory
+#define stbi_load_16_from_memory oc_stbi_load_16_from_memory
+#define stbi_load_16_from_callbacks oc_stbi_load_16_from_callbacks
+#define stbi_load_16 oc_stbi_load_16
+#define stbi_load_from_file_16 oc_stbi_load_from_file_16
+#define stbi_loadf_from_memory oc_stbi_loadf_from_memory
+#define stbi_loadf_from_callbacks oc_stbi_loadf_from_callbacks
+#define stbi_loadf oc_stbi_loadf
+#define stbi_loadf_from_file oc_stbi_loadf_from_file
+#define stbi_hdr_to_ldr_gamma oc_stbi_hdr_to_ldr_gamma
+#define stbi_hdr_to_ldr_scale oc_stbi_hdr_to_ldr_scale
+#define stbi_ldr_to_hdr_gamma oc_stbi_ldr_to_hdr_gamma
+#define stbi_ldr_to_hdr_scale oc_stbi_ldr_to_hdr_scale
+#define stbi_is_hdr_from_callbacks oc_stbi_is_hdr_from_callbacks
+#define stbi_is_hdr_from_memory oc_stbi_is_hdr_from_memory
+#define stbi_is_hdr oc_stbi_is_hdr
+#define stbi_is_hdr_from_file oc_stbi_is_hdr_from_file
+#define stbi_failure_reason oc_stbi_failure_reason
+#define stbi_image_free oc_stbi_image_free
+#define stbi_info_from_memory oc_stbi_info_from_memory
+#define stbi_info_from_callbacks oc_stbi_info_from_callbacks
+#define stbi_is_16_bit_from_memory oc_stbi_is_16_bit_from_memory
+#define stbi_is_16_bit_from_callbacks oc_stbi_is_16_bit_from_callbacks
+#define stbi_info oc_stbi_info
+#define stbi_info_from_file oc_stbi_info_from_file
+#define stbi_is_16_bit oc_stbi_is_16_bit
+#define stbi_is_16_bit_from_file oc_stbi_is_16_bit_from_file
+#define stbi_set_unpremultiply_on_load oc_stbi_set_unpremultiply_on_load
+#define stbi_convert_iphone_png_to_rgb oc_stbi_convert_iphone_png_to_rgb
+#define stbi_set_flip_vertically_on_load oc_stbi_set_flip_vertically_on_load
+#define stbi_set_unpremultiply_on_load_thread oc_stbi_set_unpremultiply_on_load_thread
+#define stbi_convert_iphone_png_to_rgb_thread oc_stbi_convert_iphone_png_to_rgb_thread
+#define stbi_set_flip_vertically_on_load_thread oc_stbi_set_flip_vertically_on_load_thread
+#define stbi_zlib_decode_malloc_guesssize oc_stbi_zlib_decode_malloc_guesssize
+#define stbi_zlib_decode_malloc_guesssize_headerflag oc_stbi_zlib_decode_malloc_guesssize_headerflag
+#define stbi_zlib_decode_malloc oc_stbi_zlib_decode_malloc
+#define stbi_zlib_decode_buffer oc_stbi_zlib_decode_buffer
+#define stbi_zlib_decode_noheader_malloc oc_stbi_zlib_decode_noheader_malloc
+#define stbi_zlib_decode_noheader_buffer oc_stbi_zlib_decode_noheader_buffer
+#include "stb_impl.c"

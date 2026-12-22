@@ -1,0 +1,18 @@
+# A test fixture for stb S-C's coverage plumbing, written fresh. NOT a port: it is never graded as one,
+# and S-C's numbers come from the real translation later. Nothing here is from another translation.
+[package]
+name = "stbstand_core"
+version = "0.0.0"
+edition = "2021"
+publish = false
+
+[lib]
+crate-type = ["staticlib"]
+path = "src/lib.rs"
+
+[profile.release]
+opt-level = 1
+debug = 1
+panic = "abort"
+
+[workspace]

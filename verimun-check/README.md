@@ -23,7 +23,7 @@ Its own evaluation (called BV1) passed: its run of record on 2026-12-11, then a 
 including two planted by a reviewer without telling the builder what was wrong, it gave FAIL and named the first divergence or the check that failed.
 That evaluation was run by the team that built the checker, which also makes the translations, so treat it as their evidence, not an independent audit.
 
-Only cJSON is supported. Another library needs its own driver, generator and comparison rule.
+In bundle mode, only cJSON is supported. The stb_image check (zlib and PNG) is also here: its own driver, generator, shim and comparison rule (spec/stb_compare_rule_r5.md), run with the stb-* commands. You rerun it from the client bundle with tools/stb/stb_rerun.sh, at the top of this repository. Another library needs its own driver, generator and comparison rule.
 
 ## Requirements
 

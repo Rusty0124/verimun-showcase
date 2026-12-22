@@ -1,5 +1,5 @@
 """T-B13: the comparison step is separate from the ports (section P; BV1.17).
-  (a) a static check: compare_proc.py and records.py import nothing from verimun_check.ports, and the ports import
+  (a) a static check: compare_proc.py, records.py and reduce.py import nothing from verimun_check.ports, and the ports import
       nothing from records' comparison or compare_proc; a planted import is caught (the control);
   (b) under strace -f, the comparison process opens only the two record files and Python's own files (the standard
       library, its own two modules), and execs nothing after its own start; a planted open of another file is caught
@@ -37,7 +37,7 @@ def imports_of(path):
 
 def static_breaches(pkg):
     bad = []
-    for f in ("compare_proc.py", "records.py"):
+    for f in ("compare_proc.py", "records.py", "reduce.py"):
         for imp in imports_of(pkg / f):
             if set(imp.strip(".").split(".")) & {"ports", "engine", "check", "box", "bundle", "runner"}:
                 bad.append(f"{f} imports {imp}")
@@ -79,9 +79,16 @@ class Separation(unittest.TestCase):
         self.assertEqual(static_breaches(PKG), [])
         planted = self.d / "pkg"
         shutil.copytree(PKG, planted, ignore=shutil.ignore_patterns("__pycache__"))
-        (planted / "compare_proc.py").write_text((planted / "compare_proc.py").read_text().replace(
-            "from verimun_check import records  # noqa: E402", "from verimun_check import records  # noqa: E402\nfrom verimun_check.ports import bundle"))
+        line = "from verimun_check import records, reduce  # noqa: E402"
+        src = (planted / "compare_proc.py").read_text()
+        self.assertEqual(src.count(line), 1)      # the control must plant, or it proves nothing
+        (planted / "compare_proc.py").write_text(src.replace(line, line + "\nfrom verimun_check.ports import bundle"))
         self.assertTrue(static_breaches(planted))
+        # reduce.py is covered too (a second control, on a fresh copy)
+        planted2 = self.d / "pkg2"
+        shutil.copytree(PKG, planted2, ignore=shutil.ignore_patterns("__pycache__"))
+        (planted2 / "reduce.py").write_text("from . import engine\n" + (planted2 / "reduce.py").read_text())
+        self.assertTrue(any("reduce.py" in b for b in static_breaches(planted2)))
 
     @unittest.skipUnless(shutil.which("strace"), "no strace")
     def test_trace(self):
@@ -96,6 +103,12 @@ class Separation(unittest.TestCase):
         res = engine.compare_files(o, p, ("co", "b"), ("cp", "b"), 1, trace=tr)
         self.assertEqual(res["verdicts"][0][0], "SAME")
         self.assertEqual(trace_breaches(tr, {str(o), str(p)}), [])
+        # stb S-A: the same rule with stb's reduction applied in the comparison process (reduce.py is the package's
+        # own file)
+        tr4 = self.d / "trace4.txt"
+        res = engine.compare_files(o, p, ("co", "b"), ("cp", "b"), 1, trace=tr4, reduction="stb")
+        self.assertEqual(res["verdicts"][0][0], "SAME")
+        self.assertEqual(trace_breaches(tr4, {str(o), str(p)}), [])
         # the control: the same rule on a trace that also opened a bundle file
         bundle_file = self.d / "bundle_lib.rs"
         bundle_file.write_text("x")

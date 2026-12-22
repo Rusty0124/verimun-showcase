@@ -1,0 +1,11 @@
+TEST FIXTURE (does-not-cover (a), never a plant): the core's load returns Failed(None) on every input.
+--- a/core/src/lib.rs
++++ b/core/src/lib.rs
+@@ -3066,6 +3066,7 @@
+ /// real C handles it without the `STBI_ASSERT` at `:1761`/`:1818` ever running, because `stbi__do_png` returns
+ /// `"bad req_comp"` (`:5266`) first. Keep that check; do not clamp `req` before calling into the PNG decode.
+ pub fn load(ctx: &mut Context, x: &mut i32, y: &mut i32, comp: &mut i32, req: i32, opts: &DecodeOptions) -> Load<Buf<u8>> {
++    if true { return Load::Failed(None); } // TEST FIXTURE (a): load always Failed(None)
+     let (mut result, is16) = match load_common(ctx, x, y, comp, req, opts) {
+         Ok(v) => v,
+         Err(LErr::NotPng) => return Load::NotPng,

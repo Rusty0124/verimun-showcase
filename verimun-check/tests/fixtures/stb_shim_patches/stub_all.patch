@@ -1,0 +1,51 @@
+TEST FIXTURE (the stub control, texts b §b5 condition 2; never a plant): every public entry point the shim calls (load, load_16, info, is_16_bit, zlib_decode_guesssize, zlib_decode_into) returns a wrong answer.
+--- a/core/src/lib.rs
++++ b/core/src/lib.rs
+@@ -1505,6 +1505,7 @@
+ /// `parse_header` true/false. `initial_size < 0` (in-domain, rule r4 §3) is `Err(None)` without allocating,
+ /// mirroring `malloc((size_t)-1)` failing (DESIGN.md §4a).
+ pub fn zlib_decode_guesssize(input: &[u8], initial_size: i32, parse_header: bool) -> Decoded<Buf<u8>> {
++    if true { return Err(rs("vmc stub")); } // TEST FIXTURE stub control: a wrong answer
+     if initial_size < 0 {
+         return Err(None);
+     }
+@@ -1529,6 +1530,7 @@
+ /// `stbi_zlib_decode_buffer`/`_noheader_buffer`: write at most `output.len()` bytes; `Ok(n)` is the C's `ret >= 0`
+ /// bytes-written count, `Err` the C's `-1`. Writing past `output` is simply impossible in safe Rust.
+ pub fn zlib_decode_into(output: &mut [u8], input: &[u8], parse_header: bool) -> Result<usize, Option<Reason>> {
++    if true { return Err(rs("vmc stub")); } // TEST FIXTURE stub control: a wrong answer
+     let mut z = Z::new(input, output, None, false);
+     z.parse_zlib(parse_header)?;
+     Ok(z.zout)
+@@ -3066,6 +3068,7 @@
+ /// real C handles it without the `STBI_ASSERT` at `:1761`/`:1818` ever running, because `stbi__do_png` returns
+ /// `"bad req_comp"` (`:5266`) first. Keep that check; do not clamp `req` before calling into the PNG decode.
+ pub fn load(ctx: &mut Context, x: &mut i32, y: &mut i32, comp: &mut i32, req: i32, opts: &DecodeOptions) -> Load<Buf<u8>> {
++    if true { return Load::Failed(rs("vmc stub")); } // TEST FIXTURE stub control: a wrong answer
+     let (mut result, is16) = match load_common(ctx, x, y, comp, req, opts) {
+         Ok(v) => v,
+         Err(LErr::NotPng) => return Load::NotPng,
+@@ -3093,6 +3096,7 @@
+ /// re-read), IHDR once, no header-scan probe added; `req` outside `0..=4` stays `stbi__do_png`'s own
+ /// `"bad req_comp"` check's job, not a clamp here.
+ pub fn load_16(ctx: &mut Context, x: &mut i32, y: &mut i32, comp: &mut i32, req: i32, opts: &DecodeOptions) -> Load<Buf<u16>> {
++    if true { return Load::Failed(rs("vmc stub")); } // TEST FIXTURE stub control: a wrong answer
+     let (result, is16) = match load_common(ctx, x, y, comp, req, opts) {
+         Ok(v) => v,
+         Err(LErr::NotPng) => return Load::NotPng,
+@@ -3148,6 +3152,7 @@
+ /// them): under chunk 1 a valid PNG passes here and fails `load` (the §12d r2 R1 stale-rewind quirk is `load`'s
+ /// own, not this function's).
+ pub fn info(ctx: &mut Context, x: &mut i32, y: &mut i32, comp: &mut i32) -> Load<()> {
++    if true { return Load::Failed(rs("vmc stub")); } // TEST FIXTURE stub control: a wrong answer
+     let mut p = Png::new();
+     match parse_png_file(ctx, &mut p, Scan::Header, 0, &DecodeOptions::default()) {
+         Err(r) => {
+@@ -3174,6 +3179,7 @@
+ /// Fopus G7 (corrected): same one-read shape as `info` above -- `stbi__png_info_raw` directly, no `png_test`,
+ /// no `rewind`.
+ pub fn is_16_bit(ctx: &mut Context) -> Load<bool> {
++    if true { return Load::Failed(rs("vmc stub")); } // TEST FIXTURE stub control: a wrong answer
+     let mut p = Png::new();
+     match parse_png_file(ctx, &mut p, Scan::Header, 0, &DecodeOptions::default()) {
+         Err(r) => {

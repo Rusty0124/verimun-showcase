@@ -26,6 +26,10 @@ class Driver(unittest.TestCase):
             cls.addClassCleanup(shutil.rmtree, cls.t, True)
         cls.priv = cls.t / "private"
         cls.priv.mkdir()
+        # E1: this class sets the record cap its 400-case workers need, as check.run would, and gives the module's back;
+        # it no longer depends on a cap another test left set (the reviewer's ruling, 2026-12-17)
+        cls.addClassCleanup(box.set_record_cap, box.RECORD_CAP)
+        box.set_record_cap(box.record_cap("cjson", 400))
         for side in ("o", "h", "p"):
             d = cls.t / side
             d.mkdir()

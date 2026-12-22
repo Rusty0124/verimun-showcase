@@ -27,6 +27,52 @@ def main(argv=None):
     ck.add_argument("--seed", type=int, required=True)
     ck.add_argument("--cases", type=int, default=3000)
     ck.add_argument("--keep", help="keep the work dir here (else a temporary dir, removed)")
+    sd = sub.add_parser("stb-dev", help="stb_image zlib + PNG, DRAFT: your C against the pinned port core behind the hybrid shim (dev; not a check)")
+    sd.add_argument("--c", required=True, help="the directory holding stb_image.h (your C)")
+    sd.add_argument("--core", required=True, help="the pinned port core, unpacked (core/Cargo.toml and core/src/lib.rs only)")
+    sd.add_argument("--core-sums", required=True, help="the core's core_SHA256SUMS (required)")
+    sdg = sd.add_mutually_exclusive_group(required=True)
+    sdg.add_argument("--seeds", type=int, nargs="+")
+    sdg.add_argument("--draw-seeds", type=int, help="draw this many seeds with secrets after the builds (the run of record)")
+    sd.add_argument("--cases", type=int, default=1000)
+    sd.add_argument("--corpus-root", help="the stb source tree, for the pinned corpus (tests/pngsuite, tests/pbm)")
+    sd.add_argument("--keep", help="keep the work dir here (else a temporary dir, removed)")
+    sd.add_argument("--unreachable", help="S-C: stb's unreachable list for the core's regions (function, text, occurrence, reason)")
+    sd.add_argument("--c-sums", help="the pinned sums of every file under --c; a mismatch is FAIL [stb-c] before any build")
+    sd.add_argument("--lock-sha256", help="the shim crate's Cargo.lock's pinned sha256; a mismatch is FAIL [stb-port]")
+    sd.add_argument("--n-min", type=float, help="HF-H4: N graded cases per claimed function, over every graded pass; under it is FAIL [N]")
+    sd.add_argument("--budget-min", type=float, help="HF-H4: the check's time budget in minutes; over it is FAIL [budget]")
+    sd.add_argument("--ood-max", type=float, help="HF-H3: the OUT_OF_DOMAIN limit in percent; looser than stb's 5%% makes a would-be PASS NOT GRADED")
+    sd.add_argument("--require-floors", action="store_true", help="HF-H4: a floor off is NOT RUN, before any build (else NOT GRADED, exit 3)")
+    ss = sub.add_parser("stb-static", help="stb_image zlib + PNG, STB.5: the core's and the shim's safety rules and clippy")
+    for f in ("--core", "--core-sums", "--keep"):
+        ss.add_argument(f, required=True)
+    si = sub.add_parser("stb-interop", help="stb_image zlib + PNG, STB.6: interop/stb/interop.c built against the C and against the port, outputs compared byte for byte over the corpus")
+    for f in ("--c", "--corpus-root", "--core", "--core-sums", "--keep"):
+        si.add_argument(f, required=True)
+    sf = sub.add_parser("stb-fuzz", help="stb_image zlib + PNG, S-E (STB.7): build, fuzz each target for a fixed time, then judge every flagged and artifact input")
+    for f in ("--c", "--corpus-root", "--core", "--core-sums", "--keep"):
+        sf.add_argument(f, required=True)
+    sf.add_argument("--seconds", type=int, required=True, help="time per target")
+    sf.add_argument("--max-len", type=int, required=True)
+    sm = sub.add_parser("stb-mutant", help="stb S-D: one core tree behind the shim, compare-only, its own verdict "
+                        "(no RESULT line; exit 10 survived, 11 caught-mismatch, 12 caught-other, 13 unviable, 14 error, "
+                        "15 not-graded)")
+    for f in ("--core", "--c", "--corpus-sample", "--keep"):
+        sm.add_argument(f, required=True)
+    sm.add_argument("--seed", type=int, required=True)
+    sm.add_argument("--cases", type=int, required=True)
+    sl = sub.add_parser("stb-ld", help="stb S-D: the mutation sample of the port's core (recorded, not graded)")
+    for f in ("--core", "--core-sums", "--c", "--corpus-root", "--keep"):
+        sl.add_argument(f, required=True)
+    sl.add_argument("--k", type=int, required=True, help="the sample size K")
+    sl.add_argument("--cases", type=int, required=True, help="generated cases per mutant (one fixed seed)")
+    sl.add_argument("--budget-min", type=float, required=True)
+    sl.add_argument("--seed", type=int, help="the sample seed (default: drawn fresh)")
+    sl.add_argument("--corpus-seed", type=int, help="the corpus-sample seed (default: drawn fresh)")
+    sl.add_argument("--rerun", action="store_true",
+                    help="a rerun from the client bundle, not of record (tools/stb/stb_rerun.py): cargo-mutants is "
+                         "checked by its version, and its sha256 is stated, not enforced")
     ch = sub.add_parser("check", help="check a bundle's Rust against your C (bundle mode)")
     ch.add_argument("--bundle", required=True, help="the bundle's directory (only rust/core/src is read)")
     ch.add_argument("--c", required=True, help="the directory of your C (cJSON.c and cJSON.h, or toy.c and toy.h)")
@@ -90,6 +136,35 @@ def main(argv=None):
             if v["branches"]:
                 print(f"{v['covered']:5d}/{v['branches']:<5d} {100 * v['covered'] / v['branches']:6.1f}%  {name}")
         print(f"TOTAL branches {tc}/{tb} ({100 * tc / max(tb, 1):.1f}%)")
+        return 0
+    if a.cmd == "stb-dev":
+        from . import check_stb
+        return check_stb.dev_run(a.c, a.seeds, a.core, a.core_sums, cases=a.cases, corpus_root=a.corpus_root,
+                                 work=a.keep, unreachable=a.unreachable, c_sums=a.c_sums, lock_sha256=a.lock_sha256,
+                                 n_min=a.n_min, budget_min=a.budget_min, ood_max=a.ood_max,
+                                 require_floors=a.require_floors, draw_seeds=a.draw_seeds)
+    if a.cmd == "stb-fuzz":
+        from . import stb_fuzz
+        return stb_fuzz.run_all(a.c, a.corpus_root, a.core, a.core_sums, a.keep, a.seconds, a.max_len)
+    if a.cmd == "stb-static":
+        from . import stb_static
+        return stb_static.run(a.core, a.core_sums, a.keep)
+    if a.cmd == "stb-interop":
+        from . import stb_interop
+        return stb_interop.run(a.c, a.corpus_root, a.core, a.core_sums, a.keep)
+    if a.cmd == "stb-mutant":
+        from . import stb_mutant
+        cls = stb_mutant.compare_only(a.core, a.c, a.seed, a.cases, open(a.corpus_sample).read(), a.keep)
+        return stb_mutant.CLASSES[cls]
+    if a.cmd == "stb-ld":
+        from . import dev_common, stb_mutant
+        dev_common.RERUN = a.rerun
+        try:
+            stb_mutant.run_sample(a.core, a.core_sums, a.c, a.corpus_root, a.k, a.cases, a.budget_min, a.keep,
+                                  seed=a.seed, corpus_seed=a.corpus_seed)
+        except (stb_mutant.LdError, OSError, ValueError) as e:
+            print(f"stb-ld stopped: {e}")
+            return 1
         return 0
     if a.cmd == "check":
         from . import check

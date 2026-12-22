@@ -15,17 +15,18 @@ DOES_NOT_COVER = ("inputs outside BV1's generators and your corpus", "the functi
 
 
 def result_line(*, fails, c_path, c_sha256, cases, claimed, exercised, kept, seeds, tested_build, coverage, mode,
-                first_divergence=None, not_run=(), not_graded=()):
+                first_divergence=None, not_run=(), not_graded=(), does_not_cover=None):
     """fails: named FAIL lines; claimed: functions compared; exercised: how many of them have at least one graded
     case (HF-H3; required, so no caller prints "k of k" by default); kept: functions that stay the buyer's C;
     first_divergence: (function, input) of the first DIFFERENT, if any; not_run: NOT RUN lines; not_graded: what was
     off or loosened (HF-H3's looser --ood-max; HF-H4's floors): a run that would have passed is NOT GRADED, never a
-    line starting `RESULT: PASS`. A FAIL stays a FAIL."""
+    line starting `RESULT: PASS`. A FAIL stays a FAIL. does_not_cover: the clause's items; None is cJSON's (BV1's)
+    DOES_NOT_COVER (stb_image passes its own)."""
     k = len(claimed)
     scope = (f"your C ({c_path}, sha256 {c_sha256}); {cases} generated cases; {exercised} of {k} claimed functions exercised "
              f"({', '.join(sorted(claimed)) or 'none'}); stays your C: {len(kept)} ({', '.join(sorted(kept)) or 'none'}); "
              f"seeds {', '.join(str(s) for s in seeds)}; mode {mode}; tested build: {tested_build}; {coverage}; "
-             f"it does not cover {', '.join(DOES_NOT_COVER)}")
+             f"it does not cover {', '.join(DOES_NOT_COVER if does_not_cover is None else does_not_cover)}")
     if k == 0:
         fails = list(fails) + ["FAIL nothing claimed"]
     elif not any(f.startswith("FAIL [HF-H3]") for f in fails):      # HF-H3, here too: never a PASS without them

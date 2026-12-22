@@ -4,7 +4,7 @@ The mount and namespace arguments are a copy of the verify.sh box rules at RT7-M
 (BOX_BASE with --cap-drop ALL, and BOX_TAIL), so that one rule set is used for both; a test outside this package checks
 that the two still give equal arguments, and equal resource limits. It is a copy, not a shared module (B-U2).
 
-BV1 amendment HF, HF-M1 (DECISIONS #229): every box drops every capability, and the program in it runs under prlimit
+BV1 amendment HF, HF-M1: every box drops every capability, and the program in it runs under prlimit
 with RT7-M1's limits, soft = hard (verify.sh:128-129 at bc4b42c): NPROC 448, FSIZE 93827696 bytes, CPU 600 s,
 AS 26999472128 bytes, CORE 0. A box that runs an ASan build drops only AS (RT7-M1 erratum 1). NPROC is counted in the
 box's own user namespace, not across all of the real uid's tasks, so a busy host does not trip it. Fail-closed, as
@@ -71,7 +71,7 @@ class BoxError(Exception):
 LIM_NOAS = ("--nproc=448", "--fsize=93827696", "--cpu=600", "--core=0")
 LIM = LIM_NOAS + ("--as=26999472128",)
 LIM_WANT = {"AS": "26999472128", "CORE": "0", "CPU": "600", "FSIZE": "93827696", "NPROC": "448"}
-# HF erratum E1 (DECISIONS #230; the reviewer's ruling (a)): a worker run writes its records inside the box, and an
+# HF erratum E1 (the reviewer's ruling (a)): a worker run writes its records inside the box, and an
 # honest record is larger than RT7-M1's FSIZE, so worker runs get the same limits except FSIZE, which is the record cap:
 # max(RT7-M1's FSIZE, round_up_1e8(4 x B_lib x max(cases per seed, corpus files))). Build steps keep LIM exactly.
 FSIZE = 93827696
@@ -91,11 +91,16 @@ def set_record_cap(n):
     RECORD_CAP = int(n)
 
 
-def limits_for(asan=False, worker=False):
-    """The prlimit arguments for one box: LIM (or LIM_NOAS for ASan), with FSIZE the record cap for a worker run."""
+def limits_for(asan=False, worker=False, cpu=None):
+    """The prlimit arguments for one box: LIM (or LIM_NOAS for ASan), with FSIZE the record cap for a worker run.
+    cpu: a CPU limit in seconds in place of RT7-M1's 600, soft = hard; given only by stb S-E's libFuzzer runs (an operator
+    ruling: the rehearsal's runs were killed at 600 CPU s, under their 1800 s).
+    Every other box keeps 600."""
     lim = list(LIM_NOAS if asan else LIM)
     if worker:
         lim[lim.index(f"--fsize={FSIZE}")] = f"--fsize={RECORD_CAP}"
+    if cpu is not None:
+        lim[lim.index("--cpu=600")] = f"--cpu={int(cpu)}"
     return lim
 
 
@@ -173,12 +178,13 @@ def available():
 
 # verify.sh's BOX_BASE also ends with `--ro-bind $WORK $WORK` and, given --c, the buyer's C dir read-only (RT5 R17 (c)).
 # BV1 passes its own work dir and the buyer's C through `readonly`, in that order, right after base_args().
-def command(private, cwd, argv, env, writable=(), readonly=(), home=None, binds=(), asan=False, worker=False):
+def command(private, cwd, argv, env, writable=(), readonly=(), home=None, binds=(), asan=False, worker=False,
+            cpu=None):
     """The full bwrap argv for one boxed command.
     private: BV1's private dir (hidden); cwd: the working dir inside the box; env: {name: value}, names in
     FIXED_ENV_NAMES only; writable: dirs bound read-write; readonly: dirs or files bound read-only; asan: the program
-    runs ASan builds, so RLIMIT_AS is left off (RT7-M1 erratum 1). The program runs under prlimit (HF-M1); with no
-    usable prlimit, BoxError (nothing runs)."""
+    runs ASan builds, so RLIMIT_AS is left off (RT7-M1 erratum 1); cpu: see limits_for (stb S-E only). The program runs
+    under prlimit (HF-M1); with no usable prlimit, BoxError (nothing runs)."""
     bad = sorted(set(env) - FIXED_ENV_NAMES)
     if bad:
         raise BoxError(f"environment names outside BV1's fixed list: {bad}")
@@ -198,7 +204,7 @@ def command(private, cwd, argv, env, writable=(), readonly=(), home=None, binds=
     prl = prlimit_path()
     if not prl:
         raise BoxError("no resource limits (HF-M1): prlimit (util-linux) was not found under /usr on PATH")
-    return a + [prl, *limits_for(asan, worker), "--"] + [str(x) for x in argv]
+    return a + [prl, *limits_for(asan, worker, cpu), "--"] + [str(x) for x in argv]
 
 
 def probe(private):

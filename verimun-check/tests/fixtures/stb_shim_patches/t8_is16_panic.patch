@@ -1,0 +1,11 @@
+TEST FIXTURE (crash naming, never a plant): the core's is_16_bit panics (an abort under the shim's panic = "abort").
+--- a/core/src/lib.rs
++++ b/core/src/lib.rs
+@@ -3174,6 +3174,7 @@
+ /// Fopus G7 (corrected): same one-read shape as `info` above -- `stbi__png_info_raw` directly, no `png_test`,
+ /// no `rewind`.
+ pub fn is_16_bit(ctx: &mut Context) -> Load<bool> {
++    if true { panic!("TEST FIXTURE t8"); } // TEST FIXTURE t8: is_16_bit panics
+     let mut p = Png::new();
+     match parse_png_file(ctx, &mut p, Scan::Header, 0, &DecodeOptions::default()) {
+         Err(r) => {

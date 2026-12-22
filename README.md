@@ -6,8 +6,9 @@ It holds two translations:
 - **cJSON, to rerun yourself:** verimun-check, a checker you run on your own machine (Apache-2.0); the safe Rust core
   of one translation of cJSON 1.7.19's parsing and lookup functions; and cJSON 1.7.19's own source as a stand-in for
   your C (MIT).
-- **stb_image's zlib and PNG decoders, as a client bundle:** the Rust translation behind a C interface, and the record
-  of the run that checked it against stb_image's C (Rust: MIT). See stb_image bundle below.
+- **stb_image's zlib and PNG decoders, as a client bundle:** the Rust translation behind a C interface, the record
+  of the run that checked it against stb_image's C (Rust: MIT), and the stb_image check, so you can rerun it. See
+  stb_image bundle below.
 
 **More bundles are coming.** We'll add other C libraries here as we check them.
 
@@ -172,8 +173,9 @@ settings. Every file from the resumed part is marked.
   mismatch does not fail the check. The tested build is the first one, and its sha256 is in the RESULT line.
 - **Memory errors are checked on the first seed only.** The AddressSanitizer pass runs on the first seed's generated
   cases, with leak checks turned off.
-- **Only cJSON.** verimun-check supports cJSON 1.7.19 only. Another library needs its own driver, generator and rule.
-  The stb_image bundle was checked by a separate stb_image check that is not in this repository.
+- **Only cJSON and stb_image.** verimun-check's bundle mode supports cJSON 1.7.19. stb_image's zlib and PNG decoders
+  are checked by its stb_image check, which you rerun from the bundle with tools/stb/stb_rerun.sh. Another library
+  needs its own driver, generator and rule.
 - **Not an independent audit.** verimun-check and its own evaluation were made by the same people who make the
   translations. It is open source so that you can read it and judge.
 - **The sample is ours.** A PASS here shows the checker working on an honest port. It says nothing about any other
@@ -216,9 +218,21 @@ there.
   this repository if you can, such as the release notes or a message from us.
 - **To check it:** the four steps in its README.txt, then `sh verify_bundle.sh --expect <fingerprint>` in its
   directory. That rechecks the pins between its files. It never builds or runs bundle code.
-- **What you can't rerun from here:** the stb_image check itself (its harness and toolchain) is not shipped, so the
-  bundle shows what the run recorded, not a run you repeat. verimun-check in this repository covers cJSON, not
-  stb_image.
+- **To rerun the check:** from a git clone of this repository, run
+  `tools/stb/stb_rerun.sh <new run dir> bundles/stb_image_zlib_png_bundle`. Add `--dry` to see every step without
+  running it.
+  - It first checks the bundle's C, Rust core and unreachable list against the sha256s the run of record pinned, and
+    this repository's frozen check files against theirs. If one byte is off, nothing runs.
+  - Then it runs the run of record's steps on those files.
+  - Every line it writes is labelled "RERUN (not of record)". Your seeds are drawn fresh, so your cases are not the
+    run's cases.
+  - STB.9 and STB.10 are the reviewer's notes, which the bundle withholds, so a rerun does not grade them.
+  - It needs exactly clang 23.1.5, with libFuzzer and llvm-profdata, llvm-cov, llvm-readelf and llvm-cxxfilt.
+  - It also needs cargo-mutants 27.1.0 (`cargo install cargo-mutants@27.1.0 --locked`), GNU patch, and what
+    check-sample.sh needs: bwrap, prlimit, Python 3 and a Rust toolchain.
+  - The run of record's timed steps took about 3.1 hours. Its largest step, the PNG fuzzing, peaked at about 4.1 GB of
+    memory.
+  - The run dir can't be under /tmp.
 - It is not upstream's work and not endorsed by upstream. stb_image's repository asks for no AI-made contributions;
   this is not a contribution, and it is not to be sent upstream.
 - The files inside the bundle are unchanged, so its fingerprint still holds. Its README.txt says it states no
@@ -234,6 +248,10 @@ there.
   - which calls drop an output (cjson_observation.tsv);
   - the core regions only a partial call can reach (cjson_core_unobserved.tsv).
 - **check-sample.sh:** the command above.
+- **tools/stb/:** the stb_image check's scripts.
+  - stb_rerun.sh and stb_rerun.py rerun the check from the bundle.
+  - stb_run_of_record.py and stb_inputs.sh are the run of record's own scripts. They are here to read; they need
+    files that are not shipped.
 - **break-it.sh:** the short demo that plants a bug in a copy of the sample core (see Break it yourself).
 - **mutants.sh and mutants/:** runs verimun-check on mutants of the sample core: 422 copies, each with one small
   change made by cargo-mutants 27.1.0, listed as diffs in mutants/cjson-core.json (you do not need cargo-mutants).
@@ -251,8 +269,19 @@ there.
 
 ## Provenance
 
-- **verimun-check/ and lists/** are byte-identical to the builders' private repository at commit `2e4d2e3`, except
-  verimun-check/README.md, whose Status section was rewritten for this release.
+- **verimun-check/ and tools/stb/** come from the builders' private repository at commit `7b939c3`, the commit the
+  stb_image run of record ran at.
+  - The 18 files that run froze are byte-identical to it. Their sha256s are in the bundle's run/run.log.
+  - 9 of those 18 still hold notes from the private build: the operator's first name, the names of the AI agents that
+    built and reviewed the check, DECISIONS row numbers and decision-card ids, private folder and draft-file paths, and
+    mentions of another library's check. They ship unchanged because the run of record pinned their sha256s. Editing
+    them would break that match, and a rerun refuses a checker whose files don't match.
+  - The test patches in verimun-check/tests/fixtures/stb_shim_patches/ quote comment lines from the bundle's Rust core
+    as their context, so they carry those comments as the core has them.
+  - In the other files, internal notes and names were taken out, and so were the libinjection parts.
+  - verimun-check/README.md's Status section was rewritten for this release.
+  - tools/stb/stb_rerun.py and stb_rerun.sh are new.
+- **lists/** is byte-identical to that repository at commit `2e4d2e3`.
 - **The frozen generator and driver files** last changed in that repository's commits d6c794a, 5465b29, 257491b and
   eba4467, each reviewed before it was made.
 - The comparison rule's amendment headings name Mopus and Wopus, the team's reviewer and builder roles.

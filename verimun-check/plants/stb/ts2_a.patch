@@ -1,0 +1,11 @@
+--- a/core/src/lib.rs	2026-12-17 21:48:01.538691240 -0500
++++ b/core/src/lib.rs	2026-12-17 21:48:01.539332901 -0500
+@@ -1651,7 +1651,7 @@
+         if sizes[i] != 0 && code > (1i32 << i) {
+             return Err(rs("bad codelengths"));
+         }
+-        z.maxcode[i] = code << (16 - i);
++        z.maxcode[i] = (code << (16 - i)) - 1; // PLANTED T-S2 (a)
+         code <<= 1;
+         k += sizes[i];
+     }

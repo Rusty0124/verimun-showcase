@@ -5,6 +5,14 @@ given FAIL.
 
 ## Unreleased
 
+- **New (2026-12-21):** the stb_image check, so you can rerun it from the stb_image bundle:
+  `tools/stb/stb_rerun.sh <new run dir> bundles/stb_image_zlib_png_bundle` (README, "To rerun the check").
+  - It refuses to run unless the bundle's inputs and this repository's frozen check files match the sha256s the run
+    of record pinned. Every line it writes is labelled "RERUN (not of record)".
+  - The 18 files that run froze ship byte-identical; README says what 9 of them still carry and why.
+  - verimun-check gains the stb-* commands. The cJSON check is unchanged in what it does: its 185 tests pass (some skip
+    without their test inputs), and
+    check-sample.sh still gives RESULT: PASS.
 - **New (2026-12-20):** bundles/stb_image_zlib_png_bundle/, the stb_image zlib + PNG client bundle as delivered
   (fingerprint 9380a46e…), with its Rust under MIT (bundles/stb_image_zlib_png_LICENSE). README has a section on it.
 - **Fix (outside review M1):** every box verimun-check starts drops all capabilities and runs under fixed limits:

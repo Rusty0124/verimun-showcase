@@ -1,0 +1,33 @@
+--- a/core/src/lib.rs	2026-12-17 21:48:01.542246416 -0500
++++ b/core/src/lib.rs	2026-12-17 21:48:01.542781928 -0500
+@@ -2260,22 +2260,22 @@
+                     cur[k] = rw[k].wrapping_add(prior[k]);
+                 }
+             }
+-            3 => {
++            3 => { // PLANTED T-S2 (b): arm 4's body
+                 for k in 0..fb {
+-                    cur[k] = rw[k].wrapping_add(prior[k] >> 1);
++                    cur[k] = rw[k].wrapping_add(prior[k]);
+                 }
+                 for k in fb..nk {
+-                    let s = (prior[k] as i32 + cur[k - fb] as i32) >> 1;
+-                    cur[k] = rw[k].wrapping_add(s as u8);
++                    let p = paeth(cur[k - fb] as i32, prior[k] as i32, prior[k - fb] as i32);
++                    cur[k] = rw[k].wrapping_add(p as u8);
+                 }
+             }
+-            4 => {
++            4 => { // PLANTED T-S2 (b): arm 3's body
+                 for k in 0..fb {
+-                    cur[k] = rw[k].wrapping_add(prior[k]);
++                    cur[k] = rw[k].wrapping_add(prior[k] >> 1);
+                 }
+                 for k in fb..nk {
+-                    let p = paeth(cur[k - fb] as i32, prior[k] as i32, prior[k - fb] as i32);
+-                    cur[k] = rw[k].wrapping_add(p as u8);
++                    let s = (prior[k] as i32 + cur[k - fb] as i32) >> 1;
++                    cur[k] = rw[k].wrapping_add(s as u8);
+                 }
+             }
+             _ => {

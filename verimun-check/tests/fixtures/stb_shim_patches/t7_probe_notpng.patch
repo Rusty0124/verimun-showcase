@@ -1,0 +1,19 @@
+TEST FIXTURE (unit test 8, never a plant): the core's info and is_16_bit return NotPng on every input, a valid signature included.
+--- a/core/src/lib.rs
++++ b/core/src/lib.rs
+@@ -3148,6 +3148,7 @@
+ /// them): under chunk 1 a valid PNG passes here and fails `load` (the §12d r2 R1 stale-rewind quirk is `load`'s
+ /// own, not this function's).
+ pub fn info(ctx: &mut Context, x: &mut i32, y: &mut i32, comp: &mut i32) -> Load<()> {
++    if true { return Load::NotPng; } // TEST FIXTURE t7: NotPng on every input
+     let mut p = Png::new();
+     match parse_png_file(ctx, &mut p, Scan::Header, 0, &DecodeOptions::default()) {
+         Err(r) => {
+@@ -3174,6 +3175,7 @@
+ /// Fopus G7 (corrected): same one-read shape as `info` above -- `stbi__png_info_raw` directly, no `png_test`,
+ /// no `rewind`.
+ pub fn is_16_bit(ctx: &mut Context) -> Load<bool> {
++    if true { return Load::NotPng; } // TEST FIXTURE t7: NotPng on every input
+     let mut p = Png::new();
+     match parse_png_file(ctx, &mut p, Scan::Header, 0, &DecodeOptions::default()) {
+         Err(r) => {

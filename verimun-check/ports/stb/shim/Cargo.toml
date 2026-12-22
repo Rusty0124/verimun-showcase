@@ -1,0 +1,20 @@
+# verimun-check's stb hybrid shim (DRAFT; texts b r1, b3 r2): the port's Rust core behind stb_image's C ABI, for the
+# zlib_png family. The check's code, not the port's; frozen with the check. The core is the pinned copy the check
+# unpacks next to this crate (../port/core); nothing else of the pipeline's is used.
+[package]
+name = "vmc-stb-shim"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[lib]
+name = "vmc_stb_shim"
+path = "src/lib.rs"
+crate-type = ["staticlib"]
+
+[dependencies]
+stbi_fresh-core = { path = "../port/core" }
+
+[profile.release]
+panic = "abort"      # a port panic is a port crash (T-S2 (c)), never an unwind across the C ABI
+debug = 1

@@ -226,6 +226,9 @@ there.
   - Then it runs the run of record's steps on those files.
   - Every line it writes is labelled "RERUN (not of record)". Your seeds are drawn fresh, so your cases are not the
     run's cases.
+  - A rerun's "blind" plant is the bundle's revealed patch, record/blind_reveal.patch. The rerun checks it against the
+    commitment and checks that the check still catches it. But it is no longer secret, so a rerun does not show that a
+    secret plant gets caught.
   - STB.9 and STB.10 are the reviewer's notes, which the bundle withholds, so a rerun does not grade them.
   - It needs exactly clang 23.1.5, with libFuzzer and llvm-profdata, llvm-cov, llvm-readelf and llvm-cxxfilt.
   - It also needs cargo-mutants 27.1.0 (`cargo install cargo-mutants@27.1.0 --locked`), GNU patch, and what

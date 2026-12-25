@@ -1,8 +1,10 @@
 #!/usr/bin/env bash
 # Runs verimun-check, the buyer's checker, on the sample's translated core against the stand-in for your C (sample/your-c/).
 # The same command as the honest case in BV1's run of record. It reads only the core's rust/core/src and the --c
-# files. Needs: Linux x86-64, Python 3, bwrap, gcc, and a Rust toolchain (cargo, rustc). No network. About 30 minutes on an idle 12-CPU desktop,
+# files. Needs: Linux x86-64, Python 3, bwrap, gcc, clang with its profile runtime and LLVM tools, and a Rust toolchain
+# (cargo, rustc, llvm-tools); README's "Before you start" installs them on Ubuntu 24.04. No network. About 30 minutes on an idle 12-CPU desktop,
 # longer on smaller or busy machines; the budget is 120 minutes, and going over it is a FAIL. Exit 0 only on RESULT: PASS.
+# The check runs the preflight (tools/preflight.sh) first: a missing tool exits 4, "environment problem, not a result".
 # To check your own copy of cJSON 1.7.19 instead: ./check-sample.sh --c <dir with your cJSON.c and cJSON.h>
 set -u
 cd "$(dirname "$0")"

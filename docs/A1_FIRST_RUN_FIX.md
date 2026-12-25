@@ -25,6 +25,13 @@ An outside reader followed the README on a clean Ubuntu 24.04 machine (rustup Ru
 - **break-it.sh** tells a failure to run apart from a result. A preflight or build failure, or a run that printed no
   RESULT line, exits 4 with "environment problem, not a result". It says "NOT caught" (exit 1) only when the check
   ran and printed a RESULT line with no divergence.
+- **The toolchain is recorded** (outside review L4: rustc is neither pinned nor recorded, so a buyer's tested-build
+  sha256 can't be compared with another's). The check logs the versions of rustc, cargo, clang and both
+  llvm-profdata tools at its start, and the RESULT line's "tested build" names them after the sha256. Recorded, not
+  pinned: nothing is graded on them.
+- **User namespaces.** Stock Ubuntu 23.10 and later (24.04 included) restrict unprivileged user namespaces through
+  AppArmor, and bwrap needs one. The preflight starts a box, names `kernel.apparmor_restrict_unprivileged_userns`
+  when it reads 1, and prints the fix; the README gives it too.
 - **README prerequisites** for stock Ubuntu 24.04, in order: the apt packages, then rustup and its llvm-tools.
 
 ## What must not change

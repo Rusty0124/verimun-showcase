@@ -12,6 +12,68 @@ It holds two translations:
 
 **More bundles are coming.** We'll add other C libraries here as we check them.
 
+## Before you start: what to install
+
+These steps are for a stock Ubuntu 24.04 machine on x86-64, run in this order. Other Linux systems need the same
+tools; the preflight (step 4) names any that are missing.
+
+1. The system packages:
+
+   ```
+   sudo apt update
+   sudo apt install -y git curl ca-certificates python3 bubblewrap util-linux binutils gcc clang libclang-rt-18-dev llvm
+   ```
+
+   clang, libclang-rt-18-dev and llvm are for the coverage builds: clang 18, its profile runtime
+   (libclang_rt.profile), and LLVM 18's llvm-profdata and llvm-cov to read what it writes.
+
+2. Rust, from rustup, with its llvm-tools component (the llvm-profdata and llvm-cov that match rustc's own LLVM, which
+   is newer than Ubuntu's LLVM 18):
+
+   ```
+   curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y
+   . "$HOME/.cargo/env"
+   rustup component add llvm-tools
+   ```
+
+3. This repository:
+
+   ```
+   git clone https://github.com/Rusty0124/verimun-showcase
+   cd verimun-showcase
+   ```
+
+4. The preflight. It checks every tool and version the check needs and prints the command that installs each one
+   that is missing. It changes nothing.
+
+   ```
+   tools/preflight.sh
+   ```
+
+   It should end with "every tool the check needs is here". check-sample.sh and break-it.sh run the preflight first
+   too. When a tool is missing they stop with exit 4 and say "environment problem, not a result".
+
+   **On stock Ubuntu 24.04 the box may not start.** Ubuntu 23.10 and later restrict unprivileged user namespaces
+   through AppArmor (`kernel.apparmor_restrict_unprivileged_userns=1`), and bwrap needs one. The preflight then says
+   "MISSING a box starts" and names the setting. To lift the restriction until the next reboot:
+
+   ```
+   sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+   ```
+
+   To allow it for bwrap alone and keep it across reboots, give bwrap an AppArmor profile instead:
+
+   ```
+   printf 'abi <abi/4.0>,\ninclude <tunables/global>\nprofile bwrap /usr/bin/bwrap flags=(unconfined) {\n  userns,\n}\n' \
+     | sudo tee /etc/apparmor.d/bwrap
+   sudo apparmor_parser -r /etc/apparmor.d/bwrap
+   ```
+
+   Either way, run `tools/preflight.sh` again.
+
+verimun-check finds rustc on your PATH or in ~/.cargo/bin. Each box gets that toolchain's own bin directory,
+read-only, and nothing else of your home directory.
+
 ## Rerun it yourself
 
 ```
@@ -23,8 +85,9 @@ line. It exits 0 only on RESULT: PASS. RESULT: NOT GRADED (exit 3) means the por
 (minimum cases, coverage lists, corpus, time budget) were off. The sample's own command sets them all, so it never gives
 that.
 
-**What it needs:** Linux on x86-64, Python 3 (standard library only), bwrap (bubblewrap), gcc, and a Rust toolchain
-(cargo and rustc). It uses no network. It also needs prlimit (from util-linux, under /usr) and unprivileged user namespaces. Every
+**What it needs:** Linux on x86-64, Python 3 (standard library only), bwrap (bubblewrap), gcc, clang with its profile
+runtime and LLVM tools of the same version, and a Rust toolchain (cargo and rustc) with llvm-tools of rustc's LLVM
+(see Before you start). It uses no network. It also needs prlimit (from util-linux, under /usr) and unprivileged user namespaces. Every
 box the check starts drops all capabilities and runs under limits on memory, processes, file size and CPU time. It
 needs about 10 GB of memory and at least 9 GB of free space for temporary files (the check asks for 8.2 GB before it starts); set TMPDIR to a folder on disk if /tmp
 is a RAM disk. On our machine it took 32 minutes on 12 CPU threads and 36 on 4, so per-core speed matters more than
@@ -74,7 +137,9 @@ broken copy. The changed line flips the sign of a number's exponent, so the port
 
 This is a **short demo run, not a full check**: one fixed seed of 1,000 generated cases plus the JSONTestSuite files.
 It takes about 3 minutes on an idle 12-CPU desktop. It never changes this repository's files, and it removes its
-temporary directory when it ends, also on Ctrl-C. It exits 0 when the check catches the bug.
+temporary directory when it ends, also on Ctrl-C. It exits 0 when the check catches the bug, and 1 when the check
+ran to a result and missed it. If a tool is missing, or the check can't build or run, it exits 4 and says
+"environment problem, not a result": that says nothing about the bug.
 
 What you should see (from our run, with paths shortened):
 
@@ -255,6 +320,8 @@ there.
   - stb_rerun.sh and stb_rerun.py rerun the check from the bundle.
   - stb_run_of_record.py and stb_inputs.sh are the run of record's own scripts. They are here to read; they need
     files that are not shipped.
+- **tools/preflight.sh:** checks every tool the cJSON check needs and prints the fix for each one missing (see Before
+  you start).
 - **break-it.sh:** the short demo that plants a bug in a copy of the sample core (see Break it yourself).
 - **mutants.sh and mutants/:** runs verimun-check on mutants of the sample core: 422 copies, each with one small
   change made by cargo-mutants 27.1.0, listed as diffs in mutants/cjson-core.json (you do not need cargo-mutants).

@@ -108,6 +108,27 @@ def rust_profiler_rlib():
     return libs[0] if len(libs) == 1 else None
 
 
+@functools.lru_cache(maxsize=None)
+def versions():
+    """One line naming the toolchain a check used (outside review L4: the tested build's sha256 depends on it, so it
+    is recorded, not pinned): rustc, cargo, clang, and the llvm-profdata of each side, each by its own --version."""
+    def first(argv):
+        o = _out(argv) if argv[0] else None
+        return o.strip().splitlines()[0].strip() if o and o.strip() else "not found"
+    r = rust()
+    cargo = os.path.join(r["bin"], "cargo") if r else None
+    parts = [first([r["rustc"], "-V"]) if r else "rustc not found", first([cargo, "-V"]) if cargo else "cargo not found",
+             f"clang: {first([clang()[0], '--version']) if clang()[0] else 'not found'}"]
+    for side in ("c", "rust"):
+        try:
+            p = llvm("llvm-profdata", side)
+            v = re.search(r"LLVM version [\w.\-]+", _out([p, "--version"]) or "")
+            parts.append(f"llvm-profdata for {side} {v.group(0) if v else 'version unknown'} ({p})")
+        except RuntimeError:
+            parts.append(f"llvm-profdata for {side} not found")
+    return ", ".join(parts)
+
+
 def tool_major(path):
     return _major(_out([path, "--version"]))
 

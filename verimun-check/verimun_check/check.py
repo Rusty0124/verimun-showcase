@@ -135,6 +135,7 @@ def _run(L, lib, bdir, c_dir, w, priv, seeds, n_seeds, cases, expect, cflags, co
     c_sha = canary.sha256_file(c_dir / L["src"])
     log(f"verimun-check {VERSION}; mode bundle; library {lib}; your C {c_dir / L['src']} (sha256 {c_sha}); "
         f"compiler {engine._cc()} ({engine.cc_kind(engine._cc())}); C flags {' '.join(engine.C_FLAGS + tuple(cflags))}")
+    log(f"toolchain (recorded, not pinned; outside review L4): {toolchain.versions()}")
     ood_max, line, loose = ood_limit(L, lib, ood_max)      # HF-H3
     log(line)
     not_graded = [loose] if loose else []
@@ -252,14 +253,14 @@ def _run(L, lib, bdir, c_dir, w, priv, seeds, n_seeds, cases, expect, cflags, co
         if probe_stop:
             not_run.append(f"NOT RUN [HF-M3] the probe: every case of batch {probe_stop} timed out (over 10 s each): the "
                            "port hangs or is far slower than expected; see the probe log")
-            return _result(fails, claimed, kept, c_dir / L["src"], c_sha, 0, [], f"sha256 {sha1}", "not measured", log,
+            return _result(fails, claimed, kept, c_dir / L["src"], c_sha, 0, [], f"sha256 {sha1}, built with {toolchain.versions()}", "not measured", log,
                            lib, L, not_run=not_run)
         if expect:
             for f in sorted(set(expect) - claimed):
                 fails.append(f"FAIL [QB7] expected function not claimed: {f}")
         if not claimed:
             fails.append("FAIL nothing claimed")
-            return _result(fails, [], kept, c_dir / L["src"], c_sha, 0, [], f"sha256 {sha1}", "not measured", log, lib, L,
+            return _result(fails, [], kept, c_dir / L["src"], c_sha, 0, [], f"sha256 {sha1}, built with {toolchain.versions()}", "not measured", log, lib, L,
                            not_run=not_run)
         # ---- the workers
         lib2 = bundle.claimed_lib(tested, claimed, pw / "lib_claimed.a", all_syms=L["all"])
@@ -513,7 +514,7 @@ def _run(L, lib, bdir, c_dir, w, priv, seeds, n_seeds, cases, expect, cflags, co
     log(f"wall time: {took:.0f} s" + (f" (budget {budget_min} min)" if budget_min else ""))
     if budget_min and took > 60 * budget_min and not stopped_by_budget:
         fails.append(f"FAIL [budget] the check took {took / 60:.1f} min, over the budget of {budget_min} min")
-    return _result(fails, sorted(claimed), kept, c_dir / L["src"], c_sha, total, seeds, f"sha256 {sha1}", cov_text, log,
+    return _result(fails, sorted(claimed), kept, c_dir / L["src"], c_sha, total, seeds, f"sha256 {sha1}, built with {toolchain.versions()}", cov_text, log,
                    lib, L, first_div=first_div, not_run=not_run, exercised=sum(per_fn.get(k, 0) > 0 for k in claimed),
                    not_graded=not_graded)
 

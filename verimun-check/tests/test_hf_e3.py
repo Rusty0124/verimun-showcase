@@ -145,7 +145,7 @@ class AllHangToyE3(unittest.TestCase):
         m = re.fullmatch(r"RESULT: FAIL — 1 named FAIL\(s\), 1 NOT RUN; your C \((.+), sha256 ([0-9a-f]{64})\); "
                          r"0 generated cases; 0 of 4 claimed functions exercised \(toy_checksum, toy_rle_decode, "
                          r"toy_rle_encode, toy_utf8_valid\); stays your C: 0 \(none\); seeds ; mode bundle \(toy\); tested build: "
-                         r"sha256 ([0-9a-f]{64}); not measured; it does not cover (.*)", res[0])
+                         r"sha256 ([0-9a-f]{64})(?:, built with [^;]*)?; not measured; it does not cover (.*)", res[0])
         self.assertTrue(m, res[0])
         self.assertEqual(pathlib.Path(m.group(1)).resolve(), c_file.resolve())
         self.assertEqual(m.group(2), hashlib.sha256(c_file.read_bytes()).hexdigest())

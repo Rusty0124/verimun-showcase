@@ -1,0 +1,22 @@
+A1 acceptance runs, 2026-12-25 (UTC). Each run is a fresh ubuntu:24.04 container, started on the test host with:
+
+  git bundle create acc/a1.bundle a1-first-run          # the branch, handed to the container as a file
+  docker run -d --name <name> --memory 20g --memory-swap 20g \
+    --security-opt seccomp=unconfined --security-opt apparmor=unconfined --security-opt systempaths=unconfined \
+    -e MODE=<full|missing> -v <acc dir>:/acc:ro ubuntu:24.04 bash /acc/container.sh
+  docker logs <name> > <log>
+
+The three --security-opt flags are for Docker only: its default seccomp profile blocks the user namespaces bwrap
+needs, and its masked /proc stops bwrap mounting a new one. A stock Ubuntu machine has neither; it has AppArmor's
+user-namespace restriction instead, which these containers did not exercise (the preflight's check for it was
+tested only with a stubbed probe).
+
+container.sh adds sudo and an ordinary user "tester" (home /work/tester), then runs readme_steps.sh as that user.
+readme_steps.sh is the README's "Before you start" steps 1-4 verbatim, except that step 3 clones the branch from
+the bundle instead of GitHub; then ./break-it.sh, then (MODE=full) ./check-sample.sh. Each command is printed with
+its start time, exit code and duration.
+
+Logs:
+  full.log      MODE=full: (a) ./break-it.sh and (b) ./check-sample.sh, at commit 2ea2514 (the check is unchanged since, apart from the toolchain record)
+  missing.log   MODE=missing, at commit 4b6635d: rustup's llvm-tools not installed; (c) the preflight and ./break-it.sh
+  final_break_it.log  MODE=breakit (steps 1-4, then ./break-it.sh) at commit 4b6635d: the toolchain record in the log and RESULT line

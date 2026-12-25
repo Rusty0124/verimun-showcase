@@ -13,6 +13,8 @@ def main(argv=None):
     ap.add_argument("--version", action="version", version=f"verimun-check {VERSION}")
     sub = ap.add_subparsers(dest="cmd")
     sub.add_parser("box-probe", help="can a box start here?")
+    sub.add_parser("preflight", help="is every tool the cJSON check needs here? Prints the fix for each one missing "
+                                     "(exit 4 when one is missing)")
     rc = sub.add_parser("compare-records", help="compare an oracle and a port record file (engine self-test)")
     rc.add_argument("oracle"), rc.add_argument("port"), rc.add_argument("--keys", required=True,
                                                                          help="JSON: {oracle:[canary,build], port:[canary,build]}")
@@ -166,8 +168,13 @@ def main(argv=None):
             print(f"stb-ld stopped: {e}")
             return 1
         return 0
+    if a.cmd == "preflight":
+        from . import preflight
+        return preflight.run()
     if a.cmd == "check":
-        from . import check
+        from . import check, preflight
+        if preflight.run(quiet=True) != 0:      # A1: a missing tool is an environment problem, not a result
+            return preflight.ENV_EXIT
         return check.run(a.bundle, a.c, lib=a.lib, seeds=a.seeds, n_seeds=a.n_seeds, cases=a.cases, expect=a.expect,
                          cflags=a.cflags, corpus=a.corpus, work=a.keep, n_min=a.n_min, c_file_min=a.c_file_min, ood_max=a.ood_max, require_floors=a.require_floors, unreachable=a.unreachable,
                      c_unreachable=a.c_unreachable, budget_min=a.budget_min, observation=a.observation,
@@ -191,11 +198,13 @@ def main(argv=None):
             lib = bundle.build(w, priv, coverage=True)
             lib2 = bundle.claimed_lib(lib, set(bundle.ALL), w / "lib_cov.a")
             weak = bundle.c_object(w, c, [], priv, set(bundle.ALL))
+            from . import toolchain
             wk = engine.build_coverage_worker(w / "cov", "port", c, [lib2, weak], canary.new_canary(), "coverage", priv,
-                                              extra_flags=["-lpthread", "-ldl"])
+                                              extra_flags=["-lpthread", "-ldl"],
+                                              rust_runtime=toolchain.rust_runtime_for_port())
             sc = w / "script.txt"
             sc.write_text(gen_cjson.generate(a.seed, a.cases))
-            prof = engine.run_coverage(wk, sc, w / "run", priv)
+            prof = engine.run_coverage(wk, sc, w / "run", priv, llvm="rust")
             res = engine.coverage_regions(wk, prof, w / "rust" / "core" / "src", w / "run", alias=f"{bundle.FIXED}/rust/core/src")
             for u in res["uncovered"]:
                 print(f"uncovered {u[0]}:{u[1]}:{u[2]}-{u[3]}:{u[4]}  {u[5]}")

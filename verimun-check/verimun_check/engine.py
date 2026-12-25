@@ -11,12 +11,12 @@ import pathlib
 import shutil
 import time
 
-from . import box, canary, records, runner
+from . import box, canary, records, runner, toolchain
 
 HERE = pathlib.Path(__file__).resolve().parent
 DRIVER = HERE.parent / "driver" / "cjson" / "driver.c"
 TOY_DRIVER = HERE.parent / "driver" / "toy" / "driver.c"
-PATH = "/usr/bin:/bin"
+PATH = toolchain.box_path()      # A1: the Rust sysroot's bin (bound read-only) first, then /usr/bin:/bin
 
 
 def _cc():
@@ -173,16 +173,26 @@ def _which(n):
     return p
 
 
-def build_coverage_worker(work, side, c_dir, objects, canary_hex, build_sha, private, extra_flags=(), driver=None):
+def build_coverage_worker(work, side, c_dir, objects, canary_hex, build_sha, private, extra_flags=(), driver=None,
+                          rust_runtime=False):
     """A worker built with clang's -fprofile-instr-generate -fcoverage-mapping (its children write their profiles
-    before _exit); it is a separate build, used only for coverage, never for the comparison."""
+    before _exit); it is a separate build, used only for coverage, never for the comparison. rust_runtime (A1, the
+    core's worker only, toolchain.rust_runtime_for_port): the driver is compiled without clang's instrumentation, so
+    the one profile runtime in the binary is rustc's (its profiler_builtins rlib, linked after `objects`)."""
     work = pathlib.Path(work)
     work.mkdir(parents=True, exist_ok=True)
     out = work / f"worker_{side}_cov"
     drv = pathlib.Path(driver) if driver else DRIVER
+    rt = []
+    if rust_runtime:
+        lib = toolchain.rust_profiler_rlib()
+        if not lib:
+            raise RuntimeError("rustc's profile runtime (profiler_builtins) was not found in its sysroot")
+        rt = ["-Wl,-u,__llvm_profile_runtime", lib]      # what clang's driver does for its own runtime: pull in the
+                                                          # object that registers the runtime (it reads LLVM_PROFILE_FILE)
     argv = [_which("clang"), "-std=gnu11", "-O1", "-g", f"-I{c_dir}", f'-DVMC_CANARY="{canary_hex}"',
-            f'-DVMC_BUILD="{build_sha}"', f'-DVMC_SIDE="{side}"', "-DVMC_COVERAGE", "-fprofile-instr-generate",
-            "-fcoverage-mapping", str(drv), *[str(o) for o in objects], *extra_flags, "-lm", "-o", str(out)]
+            f'-DVMC_BUILD="{build_sha}"', f'-DVMC_SIDE="{side}"', "-DVMC_COVERAGE",
+            *(() if rust_runtime else ("-fprofile-instr-generate", "-fcoverage-mapping")), str(drv), *[str(o) for o in objects], *rt, *extra_flags, "-lm", "-o", str(out)]
     res = runner.run(box.command(private, work, argv, {"PATH": PATH, "LANG": "C", "LC_ALL": "C", "TMPDIR": "/tmp"},
                                  writable=[work], readonly=[drv.parent, c_dir, *{pathlib.Path(o).parent for o in objects}]),
                      600, work / f"build_{side}_cov.out", work / f"build_{side}_cov.err")
@@ -197,10 +207,12 @@ def timeouts_path(script):
     return script.with_name(script.stem + "_timeouts.txt")
 
 
-def run_coverage(worker, script, work, private, extra_env=None, stop_after=None):
+def run_coverage(worker, script, work, private, extra_env=None, stop_after=None, llvm="c"):
     """Runs the coverage worker; its forked children merge into one profile pool (%m). Returns the merged profdata.
     extra_env: BV1's own names only (VMC_OBSERVE=1: the observed run, BV1-I1). HF-M3: when timeouts_path(script)
-    exists, its per-case timeouts are passed to the worker, so a port that loops costs its timeout, not the run's."""
+    exists, its per-case timeouts are passed to the worker, so a port that loops costs its timeout, not the run's.
+    llvm: whose llvm-profdata merges the profiles (A1): "c" for a worker whose profile runtime is clang's, "rust" for
+    the core's coverage worker, whose runtime is rustc's."""
     work = pathlib.Path(work)
     prof = work / "prof"
     prof.mkdir(parents=True, exist_ok=True)
@@ -222,7 +234,7 @@ def run_coverage(worker, script, work, private, extra_env=None, stop_after=None)
     raws = sorted(prof.glob("*.profraw"))
     if not raws:
         raise RuntimeError(f"no profile written ({res})")
-    return merge_profiles(raws, work)
+    return merge_profiles(raws, work, llvm)
 
 
 def stopped_text(end):
@@ -246,11 +258,12 @@ def _stop_line(rec):
     return None
 
 
-def merge_profiles(raws, work):
-    """llvm-profdata merge of the raw profiles into work/merged.profdata; on a failure, E3.2's detail."""
+def merge_profiles(raws, work, llvm="c"):
+    """llvm-profdata merge of the raw profiles into work/merged.profdata; on a failure, E3.2's detail. llvm: "c" or
+    "rust", the compiler whose LLVM wrote them (A1: toolchain.llvm)."""
     work = pathlib.Path(work)
     merged = work / "merged.profdata"
-    r2 = runner.run([_which("llvm-profdata"), "merge", "-sparse", *map(str, raws), "-o", str(merged)], 600,
+    r2 = runner.run([toolchain.llvm("llvm-profdata", llvm), "merge", "-sparse", *map(str, raws), "-o", str(merged)], 600,
                     work / "merge.out", work / "merge.err")
     if r2["exit"] != 0:      # BV1-I1 E3.2: the merge's stderr tail and every raw profile, in the error (the work dir goes)
         err = (work / "merge.err").read_text(errors="replace").splitlines() if (work / "merge.err").exists() else []
@@ -266,7 +279,7 @@ def coverage_by_function(worker, profdata, source, work):
     `source`. A branch counts twice (its true and its false side), as llvm-cov reports it."""
     work = pathlib.Path(work)
     out = work / "cov_export.json"
-    r = runner.run([_which("llvm-cov"), "export", str(worker), f"-instr-profile={profdata}", str(source)], 600,
+    r = runner.run([toolchain.llvm("llvm-cov", "c"), "export", str(worker), f"-instr-profile={profdata}", str(source)], 600,
                    out, work / "cov_export.err")
     if r["exit"] != 0:
         raise RuntimeError("llvm-cov export failed")
@@ -357,12 +370,13 @@ def run_worker_env(worker, script, records_out, private, extra_env, timeouts=Non
                              str(records_out) + ".out", str(records_out) + ".err", stdout_cap=runner.TAIL))
 
 
-def coverage_regions(worker, profdata, src_dir, work, alias=None):
+def coverage_regions(worker, profdata, src_dir, work, alias=None, llvm="rust"):
     """Region coverage of every source file under src_dir (the copied core, RD4-7): {"regions": n, "covered": k,
-    "uncovered": [(file, line, col, end_line, end_col, function)]}, from llvm-cov export. Code regions only."""
+    "uncovered": [(file, line, col, end_line, end_col, function)]}, from llvm-cov export. Code regions only. llvm: whose
+    llvm-cov reads the profile (A1): "rust", rustc's LLVM, for the core's coverage worker."""
     work = pathlib.Path(work)
     out = work / "cov_core_export.json"
-    r = runner.run([_which("llvm-cov"), "export", str(worker), f"-instr-profile={profdata}"], 600, out,
+    r = runner.run([toolchain.llvm("llvm-cov", llvm), "export", str(worker), f"-instr-profile={profdata}"], 600, out,
                    work / "cov_core_export.err")
     if r["exit"] != 0:
         raise RuntimeError("llvm-cov export failed")

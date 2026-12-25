@@ -15,7 +15,7 @@ import shutil
 import tempfile
 import time
 
-from . import VERSION, box, canary, engine, gen_cjson, gen_toy, headercheck, records, report
+from . import VERSION, box, canary, engine, gen_cjson, gen_toy, headercheck, records, report, toolchain
 from .ports import bundle
 
 LIBS = {
@@ -526,10 +526,14 @@ def _coverage(L, lib, pw, c_dir, cflags, priv, claimed, script, log, unreachable
         lib_cov = bundle.build(pw, priv, coverage=True, glue=L["glue"])
         lc = bundle.claimed_lib(lib_cov, claimed, pw / "lib_cov_claimed.a", all_syms=L["all"])
         weak = bundle.c_object(pw / "cov_c", c_dir, cflags, priv, claimed, src=L["src"])
+        rr = toolchain.rust_runtime_for_port()      # A1: clang's LLVM is not rustc's; rustc's profile runtime is used
+        if rr:
+            log(f"A1: clang's LLVM {toolchain.clang()[1]} is not rustc's ({toolchain.rust()['llvm_major']}): the core's "
+                "coverage worker uses rustc's profile runtime; its driver is not instrumented")
         wk = engine.build_coverage_worker(pw / "cov", "port", c_dir, [lc, weak], canary.new_canary(), "coverage", priv,
-                                          extra_flags=["-lpthread", "-ldl"], driver=L["driver"])
+                                          extra_flags=["-lpthread", "-ldl"], driver=L["driver"], rust_runtime=rr)
         t0 = time.monotonic()
-        prof = engine.run_coverage(wk, script, pw / "cov_run", priv, stop_after=engine.STOP_AFTER)
+        prof = engine.run_coverage(wk, script, pw / "cov_run", priv, stop_after=engine.STOP_AFTER, llvm="rust")
         t_plain = time.monotonic() - t0
         res = engine.coverage_regions(wk, prof, pw / "rust" / "core" / "src", pw / "cov_run", alias=f"{bundle.FIXED}/rust/core/src")
         lines, fl = bv1_16(res, read_unreachable(unreachable) if unreachable else None)
@@ -590,7 +594,7 @@ def _observed(lib, wk, script, pw, priv, res, t_plain, log, fails, i1):
             fails.append("FAIL [I1.O] the coverage worker has no counter section")
     t0 = time.monotonic()
     prof = engine.run_coverage(wk, script, pw / "cov_obs_run", priv, extra_env={"VMC_OBSERVE": "1"},
-                               stop_after=engine.STOP_AFTER)
+                               stop_after=engine.STOP_AFTER, llvm="rust")
     t_obs = time.monotonic() - t0
     obs = engine.coverage_regions(wk, prof, pw / "rust" / "core" / "src", pw / "cov_obs_run",
                                   alias=f"{bundle.FIXED}/rust/core/src")

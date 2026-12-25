@@ -15,11 +15,11 @@ import re
 import shutil
 import subprocess
 
-from .. import box, runner, rust_items, safe_read
+from .. import box, runner, rust_items, safe_read, toolchain
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 DATA = ROOT / "ports" / "bundle" / "cjson"
-PATH = "/usr/bin:/bin"
+PATH = toolchain.box_path()      # A1: as engine.PATH (the Rust sysroot's bin first)
 CAP_FILE, CAP_TOTAL, CAP_FILES = 1 << 20, 4 << 20, 64      # RD4-10's caps for the copied core (BV1 amendment 2)
 
 # the claimed set's candidates: C function -> the glue's probe bit (ports/bundle/cjson/glue/src/lib.rs)

@@ -18,7 +18,7 @@ import shutil
 import subprocess
 import time
 
-from . import box, pins, records, report, runner
+from . import box, pins, records, report, runner, toolchain
 
 # ---- the floors (HF-H4)
 
@@ -120,7 +120,7 @@ def list_mutants(pinned, port_sums, work, priv, package_of, crate_rel=""):
         (lw / d).mkdir(parents=True, exist_ok=True)
     port = fresh_port(pinned, port_sums, lw / "port")
     pkg = package_of(port)
-    e = {"PATH": "/usr/bin:/bin", "LANG": "C", "LC_ALL": "C", "TMPDIR": "/tmp", "HOME": f"{FIXED}/home",
+    e = {"PATH": toolchain.box_path(), "LANG": "C", "LC_ALL": "C", "TMPDIR": "/tmp", "HOME": f"{FIXED}/home",
          "CARGO_HOME": f"{FIXED}/cargo_home", "CARGO_NET_OFFLINE": "true"}
     argv = ["/vmc-tools/cargo-mutants", "mutants", "--list", "--json", "--diff", "--no-config", "-d",
             f"{FIXED}/port" + (f"/{crate_rel}" if crate_rel else ""), "-p", pkg]

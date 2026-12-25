@@ -19,6 +19,8 @@ import pathlib
 import shutil
 import subprocess
 
+from . import toolchain
+
 # B8: the only environment variable names BV1 ever sets inside a box
 FIXED_ENV_NAMES = frozenset({
     "PATH", "HOME", "LANG", "LC_ALL", "TMPDIR",
@@ -54,6 +56,10 @@ def base_args(home=None, cargo_home=None, rustup_home=None, uid=None):
     for f in (os.path.join(ch, "credentials.toml"), os.path.join(ch, "credentials")):
         if os.path.lexists(f):
             a += ["--ro-bind", "/dev/null", f]
+    # A1: the Rust sysroot the box PATH names (toolchain.box_path), read-only, when no bind above already holds it
+    for d in toolchain.ro_dirs():
+        if not any(d == x or d.startswith(x.rstrip("/") + "/") for x in (ch, rh) if os.path.isdir(x)):
+            a += ["--ro-bind", d, d]
     return a
 
 
